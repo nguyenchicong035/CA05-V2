@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SysInfoWpf.Views.SensorsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:hero="clr-namespace:SysInfoWpf.Views.Controls" Background="#00FFFFFF" FontFamily="{StaticResource UiFont}" FontSize="13" xmlns:views="clr-namespace:SysInfoWpf.Views">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="SensorNumCell" TargetType="{x:Type TextBlock}">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <EventSetter Event="MouseLeftButtonUp" Handler="NeedsAdminCell_Click" />
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding NeedsAdmin}">
+            <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+            <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+            <Setter Property="FrameworkElement.ToolTip" Value="{Binding AdminTip}" />
+            <Setter Property="TextTrimming" Value="None" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="SensorCurCell" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource SensorNumCell}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding NeedsAdmin}">
+            <Setter Property="TextDecorations" Value="Underline" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Margin="0,4,0,0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <hero:HeroBanner x:Name="HeroSensors" Compact="True" Grid.Row="0" Kind="Idle" Title="Cảm biến phần cứng" Subtitle="Số đo thật từ cảm biến phần cứng; Thấp nhất / Cao nhất / Trung bình tính từ lúc mở app hoặc lần đặt lại gần nhất." ShowAction="False" LiveText="TRỰC TIẾP · đang dò..." StatusLine="Chưa có dữ liệu cảm biến." />
+    <Border Grid.Row="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+      <DockPanel LastChildFill="True">
+        <Button Name="BtnReset" DockPanel.Dock="Right" Padding="12,4" Margin="8,0,0,0" VerticalAlignment="Center" MinHeight="30" Click="BtnReset_Click" />
+        <ComboBox Name="CboFilter" DockPanel.Dock="Right" MinWidth="150" Margin="8,0,0,0" VerticalAlignment="Center" MinHeight="30" SelectionChanged="CboFilter_Changed" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Name="TxtEngine" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
+          <TextBlock Name="TxtHint" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+          <TextBlock Name="TxtGpuNvml" FontSize="11.5" Margin="0,3,0,0" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
+          <DockPanel Name="DcmPanel" Visibility="Collapsed" Margin="0,6,0,0" LastChildFill="True">
+            <Button Name="BtnDcmInstall" DockPanel.Dock="Right" Padding="12,3" Margin="8,0,0,0" VerticalAlignment="Center" Click="BtnDcmInstall_Click" />
+            <StackPanel>
+              <TextBlock Name="TxtDcm" FontSize="11.5" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+              <TextBlock Name="TxtDcmStatus" FontSize="11.5" Visibility="Collapsed" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <DataGrid Name="SensorGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="False" SelectionMode="Single" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource GridLineBrush}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+      <DataGrid.RowStyle>
+        <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="{x:Type DataGridRow}">
+          <Setter Property="FrameworkElement.ToolTip" Value="{Binding Key}" />
+        </Style>
+      </DataGrid.RowStyle>
+      <ItemsControl.GroupStyle>
+        <GroupStyle>
+          <GroupStyle.HeaderTemplate>
+            <DataTemplate>
+              <Border Padding="10,7,10,6" Background="{DynamicResource SectionBgBrush}">
+                <TextBlock FontWeight="Bold" Foreground="{DynamicResource HeaderTextBrush}" Text="{Binding Name}" />
+              </Border>
+            </DataTemplate>
+          </GroupStyle.HeaderTemplate>
+        </GroupStyle>
+      </ItemsControl.GroupStyle>
+      <DataGrid.Columns>
+        <DataGridTextColumn x:Name="ColName" Width="2*" MinWidth="180" Binding="{Binding Name, Mode=OneWay}" />
+        <DataGridTextColumn x:Name="ColKind" Width="0.7*" MinWidth="90" Binding="{Binding KindText, Mode=OneWay}" />
+        <DataGridTextColumn x:Name="ColCur" Width="*" MinWidth="135" ElementStyle="{StaticResource SensorCurCell}" Binding="{Binding Cur, Mode=OneWay}" />
+        <DataGridTextColumn x:Name="ColMin" Width="*" MinWidth="95" ElementStyle="{StaticResource SensorNumCell}" Binding="{Binding Min, Mode=OneWay}" />
+        <DataGridTextColumn x:Name="ColMax" Width="*" MinWidth="95" ElementStyle="{StaticResource SensorNumCell}" Binding="{Binding Max, Mode=OneWay}" />
+        <DataGridTextColumn x:Name="ColAvg" Width="*" MinWidth="95" ElementStyle="{StaticResource SensorNumCell}" Binding="{Binding Avg, Mode=OneWay}" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </Grid>
+</UserControl>

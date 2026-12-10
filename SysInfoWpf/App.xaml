@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application x:Class="SysInfoWpf.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sysinfowpf="clr-namespace:SysInfoWpf;assembly=CA05">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Themes/Theme.xaml" />
+        <ResourceDictionary Source="Themes/HeroKit.xaml" />
+        <ResourceDictionary Source="Themes/DateLook.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

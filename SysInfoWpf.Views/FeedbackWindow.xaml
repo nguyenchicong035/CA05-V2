@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SysInfoWpf.Views.FeedbackWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Đề xuất tính năng" Width="720" Height="660" MinWidth="560" MinHeight="520" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="{StaticResource UiFont}" FontSize="13" Background="{DynamicResource WindowBgBrush}" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True" xmlns:views="clr-namespace:SysInfoWpf.Views;assembly=CA05">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="SecTitle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="HintText" TargetType="{x:Type TextBlock}">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      </Style>
+      <Style x:Key="FieldLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,10,0,4" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="Card" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="14" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+      </Style>
+      <Style x:Key="InputBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <DataTemplate x:Key="FeedbackRowTemplate">
+        <Border Style="{StaticResource Card}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                <Border CornerRadius="4" Padding="6,1" Margin="0,0,8,0" Background="{Binding StatusBrush}">
+                  <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFFFF" Text="{Binding StatusText}" />
+                </Border>
+                <TextBlock FontSize="11.5" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Meta}" />
+              </StackPanel>
+              <TextBlock FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" Text="{Binding Title}" />
+              <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Body}" />
+              <Border Margin="0,8,0,0" Padding="10,8" CornerRadius="6" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="3,0,0,0" Visibility="{Binding ReplyVisibility}">
+                <StackPanel>
+                  <TextBlock FontWeight="SemiBold" FontSize="12" Text="{Binding ReplyHeader}" />
+                  <TextBlock TextWrapping="Wrap" Margin="0,2,0,0" Text="{Binding Reply}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <Button Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Top" Padding="10,4" MinWidth="64" Visibility="{Binding VoteVisibility}" Content="{Binding VoteText}" ToolTip="{Binding VoteTip}" Tag="{Binding Id}" Click="Vote_Click" />
+          </Grid>
+        </Border>
+      </DataTemplate>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <DockPanel Margin="16">
+    <Button Name="BtnClose" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,12,0,0" Padding="22,6" Content="Đóng" IsCancel="True" Click="BtnClose_Click" />
+    <TabControl Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
+      <TabItem Name="TabSend" Header="Gửi đề xuất">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,12,8,4">
+          <StackPanel>
+            <TextBlock Name="TxtIntro" Style="{StaticResource HintText}" FontSize="12.5" Margin="0,0,0,4" />
+            <TextBlock Name="LblKind" Style="{StaticResource FieldLabel}" Text="Loại" />
+            <WrapPanel>
+              <RadioButton Name="RbFeature" GroupName="kind" Margin="0,0,18,4" IsChecked="True" />
+              <RadioButton Name="RbImprove" GroupName="kind" Margin="0,0,18,4" />
+              <RadioButton Name="RbBug" GroupName="kind" Margin="0,0,18,4" />
+              <RadioButton Name="RbOther" GroupName="kind" Margin="0,0,18,4" />
+            </WrapPanel>
+            <DockPanel>
+              <TextBlock Name="TxtTitleCount" DockPanel.Dock="Right" Style="{StaticResource HintText}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+              <TextBlock Name="LblTitle" Style="{StaticResource FieldLabel}" Text="Tiêu đề" />
+            </DockPanel>
+            <TextBox Name="TxtTitle" Style="{StaticResource InputBox}" MaxLength="120" TextChanged="Input_Changed" />
+            <DockPanel>
+              <TextBlock Name="TxtBodyCount" DockPanel.Dock="Right" Style="{StaticResource HintText}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+              <TextBlock Name="LblBody" Style="{StaticResource FieldLabel}" Text="Nội dung" />
+            </DockPanel>
+            <TextBox Name="TxtBody" Style="{StaticResource InputBox}" MaxLength="3000" Height="170" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" TextChanged="Input_Changed" />
+            <TextBlock Name="LblEmail" Style="{StaticResource FieldLabel}" Text="Email liên hệ (không bắt buộc)" />
+            <TextBox Name="TxtEmail" Style="{StaticResource InputBox}" MaxLength="120" TextChanged="Input_Changed" />
+            <TextBlock Name="LblImages" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+            <WrapPanel Name="ImgPanel" Margin="0,0,0,2">
+              <Button Name="BtnAddImage" Padding="12,5" Margin="0,0,8,6" Click="BtnAddImage_Click" />
+              <Button Name="BtnPasteImage" Padding="12,5" Margin="0,0,8,6" Click="BtnPasteImage_Click" />
+            </WrapPanel>
+            <TextBlock Name="TxtImgHint" Style="{StaticResource HintText}" />
+            <CheckBox Name="ChkSystem" Margin="0,12,0,0" IsChecked="True" />
+            <TextBlock Name="TxtSystemHint" Style="{StaticResource HintText}" Margin="22,2,0,0" />
+            <TextBlock Name="LblCaptcha" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+            <StackPanel Orientation="Horizontal">
+              <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SectionBgBrush}" Width="200" Height="64" ClipToBounds="True">
+                <Grid>
+                  <Image Name="ImgCaptcha" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
+                  <TextBlock Name="TxtCaptchaQuestion" FontSize="22" FontWeight="Bold" Foreground="#1E3A8A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <TextBlock Name="TxtCaptchaState" FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0" />
+                </Grid>
+              </Border>
+              <Button Name="BtnCaptchaReload" Margin="8,0,0,0" Width="36" Height="36" VerticalAlignment="Center" Content="↻" FontSize="16" Click="BtnCaptchaReload_Click" />
+              <TextBox Name="TxtCaptcha" Style="{StaticResource InputBox}" Margin="10,0,0,0" Width="150" Height="40" MaxLength="8" Padding="10,0" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Consolas, Segoe UI" FontSize="18" FontWeight="Bold" CharacterCasing="Upper" InputMethod.IsInputMethodEnabled="False" AcceptsReturn="False" TextWrapping="NoWrap" AutoWordSelection="False" SpellCheck.IsEnabled="False" TextChanged="Input_Changed" />
+            </StackPanel>
+            <TextBlock Name="TxtCaptchaHint" Style="{StaticResource HintText}" Margin="0,4,0,0" />
+            <DockPanel Margin="0,14,0,0">
+              <Button Name="BtnSend" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Padding="22,6" Click="BtnSend_Click" />
+              <TextBlock Name="TxtSendStatus" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+            </DockPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Name="TabMine" Header="Đề xuất của tôi">
+        <DockPanel Margin="4,12,8,4">
+          <DockPanel Dock="Top" Margin="0,0,0,10">
+            <Button Name="BtnReloadMine" DockPanel.Dock="Right" Padding="12,4" Click="BtnReloadMine_Click" />
+            <TextBlock Name="TxtMineStatus" Style="{StaticResource HintText}" VerticalAlignment="Center" />
+          </DockPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl Name="ListMine" ItemTemplate="{StaticResource FeedbackRowTemplate}" />
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+      <TabItem Name="TabPublic" Header="Cộng đồng">
+        <DockPanel Margin="4,12,8,4">
+          <DockPanel Dock="Top" Margin="0,0,0,10">
+            <Button Name="BtnReloadPublic" DockPanel.Dock="Right" Padding="12,4" Click="BtnReloadPublic_Click" />
+            <TextBlock Name="TxtPublicStatus" Style="{StaticResource HintText}" VerticalAlignment="Center" />
+          </DockPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl Name="ListPublic" ItemTemplate="{StaticResource FeedbackRowTemplate}" />
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

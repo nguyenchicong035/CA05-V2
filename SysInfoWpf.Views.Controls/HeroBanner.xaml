@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SysInfoWpf.Views.Controls.HeroBanner" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontFamily="{StaticResource UiFont}" xmlns:controls="clr-namespace:SysInfoWpf.Views.Controls;assembly=CA05" Loaded="OnLoaded" Unloaded="OnUnloaded" IsVisibleChanged="OnIsVisibleChanged">
+  <Border Name="HeroCardBorder" CornerRadius="8" Padding="28,24" Margin="0,0,0,12" ClipToBounds="True" SnapsToDevicePixels="True" UseLayoutRounding="True">
+    <UIElement.Effect>
+      <DropShadowEffect x:Name="CardShadow" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.18" Color="#000000" />
+    </UIElement.Effect>
+    <Grid>
+      <Ellipse Name="DecoA" Width="260" Height="260" Fill="#14FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-130,-70,0" IsHitTestVisible="False" />
+      <Ellipse Name="DecoB" Width="170" Height="170" Fill="#0FFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,250,-90" IsHitTestVisible="False" />
+      <Border Name="HeroShade" CornerRadius="8" Margin="-28,-24" IsHitTestVisible="False">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#1A000000" Offset="0" />
+            <GradientStop Color="#00000000" Offset="1" />
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" MinWidth="120" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid Name="RingHost" Width="132" Height="132" VerticalAlignment="Center">
+          <Ellipse Width="122" Height="122" Stroke="#33FFFFFF" StrokeThickness="10" />
+          <Ellipse Name="RingArc" Width="122" Height="122" Stroke="#FFFFFFFF" StrokeThickness="10" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5">
+            <UIElement.RenderTransform>
+              <RotateTransform Angle="-90" />
+            </UIElement.RenderTransform>
+          </Ellipse>
+          <Path Name="HeroIcon" Width="44" Height="44" Stretch="Uniform" Fill="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M12,1 L3,5 L3,11 C3,16.55 6.84,21.74 12,23 C17.16,21.74 21,16.55 21,11 L21,5 L12,1" />
+          <StackPanel Name="PnlPercent" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Tiến trình">
+            <TextBlock Name="TxtPercent" Text="0%" FontSize="32" FontWeight="ExtraBold" Foreground="#FFFFFFFF" HorizontalAlignment="Center" />
+            <TextBlock Name="TxtRingCaption" Text="ĐANG CHẠY" FontSize="9.5" FontWeight="Bold" Foreground="#CCFFFFFF" HorizontalAlignment="Center" Margin="0,-2,0,0" />
+          </StackPanel>
+        </Grid>
+        <StackPanel Name="PnlText" Grid.Column="1" Margin="24,0,20,0" VerticalAlignment="Center" MinWidth="0">
+          <Border Name="PnlLive" HorizontalAlignment="Left" CornerRadius="10" Padding="9,3" Background="#26FFFFFF" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Name="LiveDot" Width="8" Height="8" Fill="#FFFFFFFF" VerticalAlignment="Center" Margin="0,0,7,0" />
+              <TextBlock Name="TxtLiveInfo" Text="TRỰC TIẾP · đang đọc..." FontSize="11" FontWeight="Bold" Foreground="#FFFFFFFF" />
+            </StackPanel>
+          </Border>
+          <TextBlock Name="TxtTitle" Text="Đang kiểm tra trạng thái thật..." FontSize="26" FontWeight="ExtraBold" Foreground="#FFFFFFFF" TextWrapping="Wrap" LineHeight="32" />
+          <TextBlock Name="TxtSubtitle" Margin="0,6,0,0" FontSize="13" LineHeight="19" Foreground="#E6FFFFFF" TextWrapping="Wrap" Text="CA05 đang đọc trạng thái thật của hệ thống." />
+          <TextBlock Name="TxtLastAction" Visibility="Collapsed" Margin="0,6,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFFFF" TextWrapping="Wrap" />
+          <StackPanel Name="PnlProgress" Visibility="Collapsed" Margin="0,14,0,0">
+            <Border Height="8" CornerRadius="4" Background="#40FFFFFF" ClipToBounds="True">
+              <Grid>
+                <Border Name="BarFill" Background="#FFFFFFFF" CornerRadius="4" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                  <UIElement.RenderTransform>
+                    <ScaleTransform x:Name="BarScale" ScaleX="0" />
+                  </UIElement.RenderTransform>
+                </Border>
+                <Border Name="BarShine" Width="90" HorizontalAlignment="Left" CornerRadius="4" IsHitTestVisible="False" Opacity="0.55">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                      <GradientStop Color="#00FFFFFF" Offset="0" />
+                      <GradientStop Color="#FFFFFFFF" Offset="0.5" />
+                      <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <UIElement.RenderTransform>
+                    <TranslateTransform x:Name="BarShineMove" X="-100" />
+                  </UIElement.RenderTransform>
+                </Border>
+              </Grid>
+            </Border>
+            <TextBlock Name="TxtStage" Text="..." FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFFFF" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Name="PnlAction" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center" MinWidth="0">
+          <StackPanel Name="PnlButtons" HorizontalAlignment="Center">
+            <Button Name="BtnAction" Style="{StaticResource PowerBtn}" MinWidth="250" Height="64" IsEnabled="False" AutomationProperties.Name="Hành động chính" Click="BtnAction_Click">
+              <TextBlock Name="TxtActionLabel" Text="Đang kiểm tra..." TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" FontSize="{Binding FontSize, RelativeSource={RelativeSource AncestorType=Button}}" FontWeight="{Binding FontWeight, RelativeSource={RelativeSource AncestorType=Button}}" />
+            </Button>
+            <Button Name="BtnSecondary" Style="{StaticResource PowerBtn}" MinWidth="250" Height="44" Margin="0,10,0,0" Visibility="Collapsed" IsEnabled="False" AutomationProperties.Name="Hành động phụ" Click="BtnSecondary_Click">
+              <TextBlock Name="TxtSecondaryLabel" Text="" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" FontSize="{Binding FontSize, RelativeSource={RelativeSource AncestorType=Button}}" FontWeight="{Binding FontWeight, RelativeSource={RelativeSource AncestorType=Button}}" />
+            </Button>
+          </StackPanel>
+          <TextBlock Name="TxtStatusLine" Text="..." FontSize="12" FontWeight="SemiBold" Foreground="#E6FFFFFF" HorizontalAlignment="Center" Margin="0,10,0,6" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="260" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

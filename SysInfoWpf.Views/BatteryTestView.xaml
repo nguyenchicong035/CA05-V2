@@ -1,0 +1,588 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SysInfoWpf.Views.BatteryTestView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:hc="clr-namespace:SysInfoWpf.Controls" xmlns:hero="clr-namespace:SysInfoWpf.Views.Controls" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#00FFFFFF" FontFamily="{StaticResource UiFont}" FontSize="13" xmlns:views="clr-namespace:SysInfoWpf.Views" Loaded="ExtraUi_Loaded" Unloaded="ExtraUi_Unloaded">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="BtCardBg" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BtCardBorder" Color="#E3E3E3" />
+      <SolidColorBrush x:Key="BtPanelBg" Color="#F8FAFC" />
+      <SolidColorBrush x:Key="BtPanelBorder" Color="#E2E8F0" />
+      <SolidColorBrush x:Key="BtText" Color="#1B1B1B" />
+      <SolidColorBrush x:Key="BtTitle" Color="#334155" />
+      <SolidColorBrush x:Key="BtSub" Color="#6B6B6B" />
+      <SolidColorBrush x:Key="BtInputBg" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BtInputBorder" Color="#CBD5E1" />
+      <SolidColorBrush x:Key="BtPillBg" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BtPillBorder" Color="#CBD5E1" />
+      <SolidColorBrush x:Key="BtPillText" Color="#334155" />
+      <SolidColorBrush x:Key="BtPillActiveBg" Color="#EFF6FF" />
+      <SolidColorBrush x:Key="BtPillActiveBorder" Color="#3B82F6" />
+      <SolidColorBrush x:Key="BtPillActiveText" Color="#1D4ED8" />
+      <SolidColorBrush x:Key="BtAccent" Color="#0F6CBD" />
+      <SolidColorBrush x:Key="BtBtnBg" Color="#F3F3F3" />
+      <SolidColorBrush x:Key="BtBtnBorder" Color="#D6D6D6" />
+      <SolidColorBrush x:Key="BtBtnText" Color="#1B1B1B" />
+      <SolidColorBrush x:Key="BtDangerBg" Color="#FDE7E9" />
+      <SolidColorBrush x:Key="BtDangerFg" Color="#C42B1C" />
+      <SolidColorBrush x:Key="BtDangerBorder" Color="#F6C7CB" />
+      <SolidColorBrush x:Key="BtAccentBg" Color="#EAF3FC" />
+      <SolidColorBrush x:Key="BtAccentFg" Color="#0F6CBD" />
+      <SolidColorBrush x:Key="BtAccentBorder" Color="#C7E0F4" />
+      <SolidColorBrush x:Key="BtSep" Color="#EEEEEE" />
+      <SolidColorBrush x:Key="BtHover" Color="#F1F5F9" />
+      <SolidColorBrush x:Key="BtBadgeGoldBg" Color="#FEF3C7" />
+      <SolidColorBrush x:Key="BtBadgeRedBg" Color="#FEE2E2" />
+      <SolidColorBrush x:Key="BtChartGrid" Color="#E5E7EB" />
+      <SolidColorBrush x:Key="BtChartAxis" Color="#94A3B8" />
+      <SolidColorBrush x:Key="BtChartLabel" Color="#64748B" />
+      <SolidColorBrush x:Key="BtChartLine" Color="#0F6CBD" />
+      <Style x:Key="FluentButton" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Background" Value="{DynamicResource BtBtnBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource BtBtnText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BtBtnBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="bd" CornerRadius="6" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Padding="{TemplateBinding Control.Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="bd" Property="UIElement.Opacity" Value="0.88" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="bd" Property="UIElement.Opacity" Value="0.72" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="bd" Property="UIElement.Opacity" Value="0.45" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="PrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource FluentButton}">
+        <Setter Property="Background" Value="#16A34A" />
+        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="BorderBrush" Value="#16A34A" />
+      </Style>
+      <Style x:Key="DangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource FluentButton}">
+        <Setter Property="Background" Value="{DynamicResource BtDangerBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource BtDangerFg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BtDangerBorder}" />
+      </Style>
+      <Style x:Key="AccentButton" TargetType="{x:Type Button}" BasedOn="{StaticResource FluentButton}">
+        <Setter Property="Background" Value="{DynamicResource BtAccentBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource BtAccentFg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BtAccentBorder}" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+      </Style>
+      <Style x:Key="PillButton" TargetType="{x:Type Button}">
+        <Setter Property="Margin" Value="0,0,8,6" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Background" Value="{DynamicResource BtPillBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource BtPillText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BtPillBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="bd" CornerRadius="8" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Padding="{TemplateBinding Control.Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="bd" Property="UIElement.Opacity" Value="0.82" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="bd" Property="UIElement.Opacity" Value="0.65" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="bd" Property="UIElement.Opacity" Value="0.45" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <ControlTemplate x:Key="BtComboToggle" TargetType="{x:Type ToggleButton}">
+        <Border Name="bd" CornerRadius="8" Background="{DynamicResource BtInputBg}" BorderBrush="{DynamicResource BtInputBorder}" BorderThickness="1">
+          <Path Name="arrow" Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource BtSub}" StrokeThickness="1.6" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter TargetName="bd" Value="{DynamicResource BtAccent}" Property="Border.BorderBrush" />
+          </Trigger>
+          <Trigger Property="ToggleButton.IsChecked" Value="True">
+            <Setter TargetName="bd" Value="{DynamicResource BtAccent}" Property="Border.BorderBrush" />
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+      <Style x:Key="BtComboItem" TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="Foreground" Value="{DynamicResource BtText}" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+              <Border Name="bd" CornerRadius="6" Margin="4,2" Background="#00FFFFFF" Padding="{TemplateBinding Control.Padding}">
+                <ContentPresenter />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="ComboBoxItem.IsHighlighted" Value="True">
+                  <Setter TargetName="bd" Value="{DynamicResource BtHover}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="ListBoxItem.IsSelected" Value="True">
+                  <Setter TargetName="bd" Value="{DynamicResource BtPillActiveBg}" Property="Border.Background" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="FluentCombo" TargetType="{x:Type ComboBox}">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Foreground" Value="{DynamicResource BtText}" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource BtComboItem}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ComboBox}">
+              <Grid Name="root">
+                <ToggleButton Name="tg" Focusable="False" ClickMode="Press" Template="{StaticResource BtComboToggle}" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                <ContentPresenter IsHitTestVisible="False" Margin="10,0,32,0" VerticalAlignment="Center" HorizontalAlignment="Left" Content="{TemplateBinding ComboBox.SelectionBoxItem}" ContentTemplate="{TemplateBinding ComboBox.SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemsControl.ItemTemplateSelector}" />
+                <Popup Name="PART_Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" IsOpen="{TemplateBinding ComboBox.IsDropDownOpen}" PopupAnimation="Slide">
+                  <Grid MinWidth="{TemplateBinding FrameworkElement.ActualWidth}" MaxHeight="{TemplateBinding ComboBox.MaxDropDownHeight}" SnapsToDevicePixels="True">
+                    <Border Margin="0,4,0,8" CornerRadius="8" Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtInputBorder}" BorderThickness="1" Padding="2">
+                      <UIElement.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.25" Color="#000000" />
+                      </UIElement.Effect>
+                      <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                      </ScrollViewer>
+                    </Border>
+                  </Grid>
+                </Popup>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="root" Property="UIElement.Opacity" Value="0.5" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="Caption" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource BtSub}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="StatValue" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BtText}" />
+      </Style>
+      <Style x:Key="CardCaption" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Caption}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+      </Style>
+      <Style x:Key="ProfileCard" TargetType="{x:Type RadioButton}">
+        <Setter Property="RadioButton.GroupName" Value="BtProfile" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type RadioButton}">
+              <Border Name="bd" CornerRadius="8" Padding="12,10" Background="{DynamicResource BtPillBg}" BorderBrush="{DynamicResource BtPillBorder}" BorderThickness="1">
+                <ContentPresenter />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="bd" Value="{DynamicResource BtHover}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                  <Setter TargetName="bd" Value="{DynamicResource BtPillActiveBg}" Property="Border.Background" />
+                  <Setter TargetName="bd" Value="{DynamicResource BtPillActiveBorder}" Property="Border.BorderBrush" />
+                  <Setter TargetName="bd" Property="Border.BorderThickness" Value="2" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <ScrollViewer Name="scrollRoot" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0" SizeChanged="ScrollRoot_SizeChanged">
+    <Grid Name="rootGrid" Margin="0" HorizontalAlignment="Stretch">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <hero:HeroBanner x:Name="HeroBattery" Compact="True" Grid.Row="0" Kind="Idle" Title="Test pin" Subtitle="Đo dung lượng, độ chai và tốc độ xả pin bằng dữ liệu thật từ hệ thống." ShowAction="False" LiveText="TRỰC TIẾP · chưa chạy" StatusLine="Chưa chạy" />
+      <Border Grid.Row="1" Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1" CornerRadius="10" Padding="8,6">
+        <UIElement.Effect>
+          <DropShadowEffect BlurRadius="12" ShadowDepth="1" Opacity="0.08" Color="#000000" />
+        </UIElement.Effect>
+        <Grid Name="BarGrid">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <StackPanel Name="BarLeft" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Name="btnStart" Style="{StaticResource PrimaryButton}" Content="▶  Bắt đầu Test" Click="BtnStart_Click" />
+            <Button Name="btnStop" Style="{StaticResource DangerButton}" Content="⏹  Dừng Test" IsEnabled="False" Click="BtnStop_Click" />
+          </StackPanel>
+          <Border Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,12,0" CornerRadius="8" Padding="12,5" Background="{DynamicResource BtAccentBg}" BorderBrush="{DynamicResource BtAccentBorder}" BorderThickness="1" ToolTip="{Binding Text, ElementName=txtBadge}">
+            <Grid>
+              <TextBlock Name="txtBadge" Text="Văn phòng &amp; Web • Dừng ở: 20% • Tốc độ: -- W" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BtAccentFg}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Name="txtConfigSummary" Visibility="Collapsed" Text="Dừng ở: 20% • Tải CPU: Tắt • Chỉ thông báo" />
+            </Grid>
+          </Border>
+          <StackPanel Name="BarRight" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+            <Button Name="btnBatSaver" Style="{StaticResource AccentButton}" Padding="12,0" Margin="0,0,8,0" Content="⚡  Tiết kiệm pin" ToolTip="Tắt Turbo Boost khi dùng pin, hẹn mốc bật Tiết kiệm pin và cảnh báo pin yếu" Click="BtnBatSaver_Click" />
+            <Button Name="btnSettings" Style="{StaticResource AccentButton}" Padding="12,0" Content="⚙  Cài đặt" Click="BtnSettings_Click" />
+            <Popup Name="SettingsPopup" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" PlacementTarget="{Binding ElementName=btnSettings}" Closed="SettingsPopup_Closed">
+              <Border Width="560" Margin="10,4,10,16" Padding="16" CornerRadius="8" Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1">
+                <UIElement.Effect>
+                  <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.28" Color="#000000" />
+                </UIElement.Effect>
+                <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel>
+                    <TextBlock Name="lblSettingsTitle" Text="⚙  Cài đặt Test Pin" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource BtTitle}" Margin="0,0,0,12" />
+                    <TextBlock Tag="L:bt.profile.title" Text="Chế độ test" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource BtTitle}" Margin="0,0,0,8" />
+                    <UniformGrid Columns="2" Rows="3">
+                      <RadioButton Name="rdoOffice" Style="{StaticResource ProfileCard}" Tag="OfficeWeb" Checked="Profile_Checked">
+                        <StackPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="💼" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Top" />
+                            <TextBlock Tag="L:bt.card.office" Text="Văn phòng &amp; Lướt web" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" MaxWidth="210" Foreground="{DynamicResource BtText}" />
+                          </StackPanel>
+                          <TextBlock Tag="L:bt.profile.office.load" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="Tải: Ngắt quãng 20%-40%" />
+                          <TextBlock Tag="L:bt.profile.office.parts" Style="{StaticResource CardCaption}" Text="Phần cứng: CPU xung thấp, Màn hình" />
+                          <TextBlock Tag="L:bt.profile.office.power" Style="{StaticResource CardCaption}" FontWeight="SemiBold" Text="Công suất: ~8W-15W" />
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton Name="rdoMedia" Style="{StaticResource ProfileCard}" Tag="MediaVideo" Checked="Profile_Checked">
+                        <StackPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🎬" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Top" />
+                            <TextBlock Tag="L:bt.card.media" Text="Xem phim &amp; Đa phương tiện" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" MaxWidth="210" Foreground="{DynamicResource BtText}" />
+                          </StackPanel>
+                          <TextBlock Tag="L:bt.profile.media.load" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="Tải: CPU 5%-10%, Giải mã 60fps" />
+                          <TextBlock Tag="L:bt.profile.media.parts" Style="{StaticResource CardCaption}" Text="Phần cứng: Màn hình, GPU, Loa" />
+                          <TextBlock Tag="L:bt.profile.media.power" Style="{StaticResource CardCaption}" FontWeight="SemiBold" Text="Công suất: ~10W-18W" />
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton Name="rdoGraphics" Style="{StaticResource ProfileCard}" Tag="GraphicsCreative" Checked="Profile_Checked">
+                        <StackPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🎨" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Top" />
+                            <TextBlock Tag="L:bt.card.graphics" Text="Đồ họa &amp; Kỹ thuật" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" MaxWidth="210" Foreground="{DynamicResource BtText}" />
+                          </StackPanel>
+                          <TextBlock Tag="L:bt.profile.graphics.load" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="Tải: Luân phiên 60%-80% + dGPU" />
+                          <TextBlock Tag="L:bt.profile.graphics.parts" Style="{StaticResource CardCaption}" Text="Phần cứng: CPU, dGPU, RAM" />
+                          <TextBlock Tag="L:bt.profile.graphics.power" Style="{StaticResource CardCaption}" FontWeight="SemiBold" Text="Công suất: ~25W-45W" />
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton Name="rdoGaming" Style="{StaticResource ProfileCard}" Tag="GamingMaxLoad" Checked="Profile_Checked">
+                        <StackPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🎮" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Top" />
+                            <TextBlock Tag="L:bt.card.gaming" Text="Gaming &amp; Tải tối đa (Xả pin cấp tốc)" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" MaxWidth="210" Foreground="{DynamicResource BtText}" />
+                          </StackPanel>
+                          <TextBlock Tag="L:bt.profile.gaming.load" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="Tải: Ép 85%-100% CPU + dGPU" />
+                          <TextBlock Tag="L:bt.profile.gaming.parts" Style="{StaticResource CardCaption}" Text="Phần cứng: CPU, dGPU, Quạt" />
+                          <TextBlock Tag="L:bt.profile.gaming.power" Style="{StaticResource CardCaption}" FontWeight="SemiBold" Text="Mức xả: ~50W-100W+" />
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton Name="rdoPassive" Style="{StaticResource ProfileCard}" Tag="PassiveDefault" IsEnabled="True" IsChecked="True" Checked="Profile_Checked">
+                        <StackPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="☕" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Top" />
+                            <TextBlock Tag="L:bt.card.passive" Text="Mặc định (Theo dõi tự nhiên)" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" MaxWidth="210" Foreground="{DynamicResource BtText}" />
+                          </StackPanel>
+                          <TextBlock Tag="L:bt.profile.passive.load" Style="{StaticResource CardCaption}" Margin="0,6,0,0" Text="Tải: 0% • Không ép CPU/GPU" />
+                          <TextBlock Tag="L:bt.profile.passive.parts" Style="{StaticResource CardCaption}" Text="Máy xả pin theo tác vụ tự nhiên" />
+                          <TextBlock Tag="L:bt.profile.passive.power" Style="{StaticResource CardCaption}" FontWeight="SemiBold" Text="Công suất: ~5W-12W" />
+                        </StackPanel>
+                      </RadioButton>
+                    </UniformGrid>
+                    <Separator Margin="0,10,0,12" Background="{DynamicResource BtSep}" />
+                    <TextBlock Name="lblStopLevel" Text="Mốc dừng xả pin:" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource BtTitle}" Margin="0,0,0,8" />
+                    <WrapPanel>
+                      <Border Name="bdStop" Width="96" Height="36" HorizontalAlignment="Left" CornerRadius="8" Background="{DynamicResource BtInputBg}" BorderBrush="{DynamicResource BtInputBorder}" BorderThickness="1" Margin="0,0,12,6">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <TextBox Name="txtStop" Grid.Column="0" Text="20" MaxLength="2" BorderThickness="0" Background="#00FFFFFF" Foreground="{DynamicResource BtText}" CaretBrush="{DynamicResource BtText}" FontSize="16" FontWeight="SemiBold" VerticalContentAlignment="Center" HorizontalContentAlignment="Right" Padding="8,0,2,0" InputMethod.IsInputMethodEnabled="False" PreviewTextInput="TxtStop_PreviewTextInput" PreviewKeyDown="TxtStop_PreviewKeyDown" TextChanged="TxtStop_TextChanged" GotKeyboardFocus="TxtStop_GotFocus" LostKeyboardFocus="TxtStop_LostFocus" />
+                          <TextBlock Grid.Column="1" Text="%" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource BtSub}" VerticalAlignment="Center" Margin="2,0,12,0" />
+                        </Grid>
+                      </Border>
+                      <WrapPanel Name="pnlPills" VerticalAlignment="Center">
+                        <Button Style="{StaticResource PillButton}" Content="20% - Tiêu chuẩn" Tag="20" Click="Pill_Click" />
+                        <Button Style="{StaticResource PillButton}" Content="15%" Tag="15" Click="Pill_Click" />
+                        <Button Style="{StaticResource PillButton}" Content="10%" Tag="10" Click="Pill_Click" />
+                        <Button Style="{StaticResource PillButton}" Content="0% - Xả kiệt" Tag="0" Click="Pill_Click" />
+                      </WrapPanel>
+                    </WrapPanel>
+                    <Border Name="bdStopWarn" CornerRadius="8" Padding="10,8" Margin="0,4,0,0" Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Name="txtStopWarnIcon" Grid.Column="0" Text="✅" FontFamily="Segoe UI Emoji" FontSize="14" VerticalAlignment="Top" Margin="0,0,8,0" />
+                        <TextBlock Name="txtStopWarn" Grid.Column="1" Style="{StaticResource Caption}" Foreground="#166534" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                    <Separator Margin="0,12" Background="{DynamicResource BtSep}" />
+                    <TextBlock Name="lblAction" Text="Hành động khi hoàn tất:" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource BtTitle}" Margin="0,0,0,8" />
+                    <ComboBox Name="cboAction" Style="{StaticResource FluentCombo}" SelectedIndex="0" SelectionChanged="CboAction_SelectionChanged">
+                      <ComboBoxItem Tag="None">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Width="22" Height="22" CornerRadius="6" Background="{DynamicResource BtBadgeGoldBg}" Margin="0,0,10,0">
+                            <TextBlock Text="🔔" FontFamily="Segoe UI Emoji" FontSize="12" Foreground="#D97706" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                          <TextBlock Name="txtActNone" Text="Chỉ thông báo &amp; giữ máy bật" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </ComboBoxItem>
+                      <ComboBoxItem Tag="Sleep">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Width="22" Height="22" CornerRadius="6" Background="{DynamicResource BtAccentBg}" Margin="0,0,10,0">
+                            <TextBlock Text="🌙" FontFamily="Segoe UI Emoji" FontSize="12" Foreground="#2563EB" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                          <TextBlock Name="txtActSleep" Tag="L:bt.action.sleep" Text="Ngủ máy (Sleep) sau 10s" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </ComboBoxItem>
+                      <ComboBoxItem Tag="Shutdown">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Width="22" Height="22" CornerRadius="6" Background="{DynamicResource BtBadgeRedBg}" Margin="0,0,10,0">
+                            <TextBlock Text="⏻" FontFamily="Segoe UI Symbol" FontSize="12" Foreground="#DC2626" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                          <TextBlock Name="txtActShutdown" Text="Tự động Tắt máy (Shutdown) sau 10s" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </ComboBoxItem>
+                    </ComboBox>
+                    <TextBlock Name="txtActionHelper" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <Separator Margin="0,12" Background="{DynamicResource BtSep}" />
+                    <TextBlock Name="lblHw" Text="Tùy chọn an toàn:" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource BtTitle}" Margin="0,0,0,8" />
+                    <CheckBox Name="chkKeepAwake" Content="Giữ máy luôn sáng (Keep-Awake)" IsChecked="True" VerticalContentAlignment="Center" Margin="0,0,0,0" Foreground="{DynamicResource BtText}" Checked="KeepAwake_Changed" Unchecked="KeepAwake_Changed" />
+                    <CheckBox Name="chkLockBrightness" VerticalContentAlignment="Center" Margin="0,8,0,0" Foreground="{DynamicResource BtText}" Checked="Brightness_Changed" Unchecked="Brightness_Changed">
+                      <TextBlock Tag="L:bt.brightness" Text="Khóa độ sáng chuẩn test 50%" />
+                    </CheckBox>
+                    <Grid Margin="0,16,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <Button Name="btnRecoverLog" Grid.Column="0" Style="{StaticResource FluentButton}" Content="🗂  Mở thư mục Log CSV" HorizontalAlignment="Left" Click="BtnRecoverLog_Click" />
+                      <Button Name="btnSettingsDone" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Đóng &amp; Lưu" Margin="0" HorizontalAlignment="Right" MinWidth="110" Click="BtnSettingsDone_Click" />
+                    </Grid>
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <UniformGrid Grid.Row="2" Rows="1" Columns="4" Margin="0,6,0,6">
+        <Border Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,6,0">
+          <StackPanel>
+            <WrapPanel>
+              <TextBlock Text="🔋" FontFamily="Segoe UI Emoji" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+              <TextBlock Name="lblCardLevel" Text="Dung lượng pin" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+              <hc:HelpDot Key="pwr.wear" Value="{Binding Text, ElementName=txtWear}" />
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal">
+              <hc:Win11BatteryControl x:Name="icoLevel" Height="20" ShowPercentageText="False" Margin="0,0,10,0" VerticalAlignment="Center" Visibility="Collapsed" Foreground="{DynamicResource BtText}" />
+              <TextBlock Name="txtPercent" Text="--%" Style="{StaticResource StatValue}" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Name="txtWear" Text="Độ chai pin: --" Style="{StaticResource CardCaption}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,6,0">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="🖥" FontFamily="Segoe UI Emoji" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+              <TextBlock Name="lblCardCpu" Tag="L:bt.card.cpugpu" Text="Tải CPU &amp; GPU" Style="{StaticResource Caption}" />
+            </StackPanel>
+            <Grid Margin="0,2,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                <TextBlock Name="lblCpuTag" Tag="L:bt.cpu.label" Text="CPU" Style="{StaticResource CardCaption}" Margin="0" />
+                <TextBlock Name="TxtCpuLoad" Text="0%" Style="{StaticResource StatValue}" />
+                <TextBlock Name="TxtCpuClock" Text="Xung nhịp: -- GHz" Style="{StaticResource CardCaption}" TextWrapping="NoWrap" />
+              </StackPanel>
+              <StackPanel Name="pnlGpu" Grid.Column="1" ClipToBounds="True" />
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,6,0">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="⏱" FontFamily="Segoe UI Emoji" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+              <TextBlock Name="lblCardElapsed" Text="Thời gian chạy" Style="{StaticResource Caption}" />
+            </StackPanel>
+            <TextBlock Name="txtElapsed" Text="00:00:00" Style="{StaticResource StatValue}" />
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+              <TextBlock Name="lblCardState" Text="Trạng thái" Style="{StaticResource CardCaption}" Margin="0,0,4,0" />
+              <TextBlock Name="txtState" Text="Chưa chạy" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BtText}" />
+            </StackPanel>
+            <TextBlock Name="txtFakeWarn" Visibility="Collapsed" Style="{StaticResource CardCaption}" Foreground="{DynamicResource BtDangerFg}" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0">
+          <StackPanel>
+            <WrapPanel>
+              <TextBlock Text="🔮" FontFamily="Segoe UI Emoji" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+              <TextBlock Name="txtRateTitle" Text="Dự kiến chạm mốc (20%)" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+              <hc:HelpDot Key="bt.eta" Value="{Binding Text, ElementName=txtRate}" />
+            </WrapPanel>
+            <TextBlock Name="txtRate" Text="Đang tính..." Style="{StaticResource StatValue}" />
+            <TextBlock Name="txtRateSub" Text="Ước lượng theo tốc độ xả thực tế" Style="{StaticResource CardCaption}" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+      <Border Name="AidaChartHost" Grid.Row="3" Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1" CornerRadius="10" Padding="10,8" MinHeight="240" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <TextBlock Name="txtChartTitle" Grid.Row="0" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource BtTitle}" TextWrapping="Wrap" Margin="0,0,0,6" Text="ĐỒ THỊ XẢ PIN - trục dọc: % pin (0 - 100) | trục ngang: thời gian xả tích lũy (phút)" />
+          <Canvas Name="chartCanvas" Grid.Row="1" ClipToBounds="True" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" SnapsToDevicePixels="True" UseLayoutRounding="True" SizeChanged="ChartCanvas_SizeChanged" />
+        </Grid>
+      </Border>
+      <Border Name="bdHistory" Grid.Row="4" Margin="0,6,0,0" Background="{DynamicResource BtCardBg}" BorderBrush="{DynamicResource BtCardBorder}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock Name="txtHistTitle" Grid.Row="0" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource BtTitle}" TextWrapping="Wrap" Margin="0,0,0,6" />
+          <TextBlock Name="txtHistEmpty" Grid.Row="1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,4" Foreground="{DynamicResource BtSub}" Visibility="Collapsed" />
+          <DataGrid Name="gridHistory" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single" SelectionUnit="FullRow" RowHeight="32" BorderThickness="0" Background="#00FFFFFF" RowBackground="#00FFFFFF" AlternatingRowBackground="#00FFFFFF" Foreground="{DynamicResource BtText}" HorizontalGridLinesBrush="{DynamicResource BtCardBorder}" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Auto" PreviewMouseWheel="GridHistory_PreviewMouseWheel">
+            <DataGrid.ColumnHeaderStyle>
+              <Style TargetType="{x:Type DataGridColumnHeader}">
+                <Setter Property="Background" Value="{DynamicResource BtInputBg}" />
+                <Setter Property="Foreground" Value="{DynamicResource BtTitle}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Padding" Value="8,6" />
+                <Setter Property="BorderThickness" Value="0,0,1,1" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BtCardBorder}" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+              </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.CellStyle>
+              <Style TargetType="{x:Type DataGridCell}">
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource BtText}" />
+                <Setter Property="Focusable" Value="False" />
+              </Style>
+            </DataGrid.CellStyle>
+            <DataGrid.Columns>
+              <DataGridTextColumn x:Name="colHistDate" Width="170" Binding="{Binding StartText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="colHistDuration" Width="95" Binding="{Binding DurationText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="colHistDrop" Width="130" Binding="{Binding DropText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="colHistRate" Width="115" Binding="{Binding RateText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="colHistDesign" Width="130" Binding="{Binding DesignText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="colHistFull" Width="130" Binding="{Binding FullText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="colHistWear" Width="95" Binding="{Binding WearText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="colHistHealth" Width="110" Binding="{Binding HealthText}">
+                <DataGridBoundColumn.ElementStyle>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="8,0" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                  </Style>
+                </DataGridBoundColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTemplateColumn x:Name="colHistActions" Width="Auto">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                      <Button Padding="8,2" Margin="0,0,4,0" FontSize="11" Cursor="Hand" Content="{Binding ViewText}" Tag="{Binding}" Click="HistView_Click" />
+                      <Button Padding="8,2" FontSize="11" Cursor="Hand" Content="{Binding DeleteText}" Tag="{Binding}" IsEnabled="{Binding CanDelete}" Click="HistDelete_Click" />
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </Border>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

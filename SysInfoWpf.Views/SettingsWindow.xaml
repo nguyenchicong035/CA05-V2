@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SysInfoWpf.Views.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SysInfoWpf.Controls" Title="Cài đặt" Width="1040" Height="740" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="{StaticResource UiFont}" FontSize="13" Background="{DynamicResource WindowBgBrush}" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True" xmlns:views="clr-namespace:SysInfoWpf.Views">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="PageTitle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="PageSub" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Margin" Value="0,3,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      </Style>
+      <Style x:Key="GroupLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="2,18,0,8" />
+        <Setter Property="Foreground" Value="{DynamicResource HeaderTextBrush}" />
+      </Style>
+      <Style x:Key="RowTitle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="13.8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="RowDesc" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextBlock.LineHeight" Value="17" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      </Style>
+      <Style x:Key="SecTitle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="BodyText" TargetType="{x:Type TextBlock}">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextBlock.LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="HintText" TargetType="{x:Type TextBlock}">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextBlock.LineHeight" Value="17" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      </Style>
+      <Style x:Key="MutedLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      </Style>
+      <Style x:Key="BigVersion" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="HeroHeaderCard" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="18,15" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+      </Style>
+      <Style x:Key="HeroIconBadge" TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Margin" Value="0,0,14,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+      </Style>
+      <Style x:Key="Card" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="18,16" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+      </Style>
+      <Style x:Key="SetRow" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="18,13" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="MinHeight" Value="66" />
+      </Style>
+      <Style x:Key="RowIcon" TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Border.CornerRadius" Value="10" />
+        <Setter Property="Margin" Value="0,0,14,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      </Style>
+      <Style x:Key="ReadBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="TextBoxBase.IsReadOnly" Value="True" />
+        <Setter Property="TextBox.TextWrapping" Value="Wrap" />
+        <Setter Property="TextBoxBase.AcceptsReturn" Value="True" />
+        <Setter Property="TextBoxBase.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Padding" Value="10,8" />
+      </Style>
+      <Style x:Key="Switch" TargetType="{x:Type CheckBox}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type CheckBox}">
+              <Grid Name="Root" Width="44" Height="22" Background="#00FFFFFF">
+                <Border Name="Track" CornerRadius="11" Background="#00FFFFFF" BorderThickness="1.3" BorderBrush="{DynamicResource TextMutedBrush}" />
+                <Ellipse Name="Knob" Width="12" Height="12" HorizontalAlignment="Left" Margin="5,0,0,0" Fill="{DynamicResource TextMutedBrush}" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Track" Value="{DynamicResource TextBrush}" Property="Border.BorderBrush" />
+                  <Setter TargetName="Knob" Property="Width" Value="14" />
+                  <Setter TargetName="Knob" Property="Height" Value="14" />
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                  <Setter TargetName="Track" Value="{DynamicResource AccentBrush}" Property="Border.Background" />
+                  <Setter TargetName="Track" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+                  <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                  <Setter TargetName="Knob" Property="Margin" Value="0,0,5,0" />
+                  <Setter TargetName="Knob" Property="Shape.Fill" Value="#FFFFFF" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Root" Property="UIElement.Opacity" Value="0.45" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="Segment" TargetType="{x:Type RadioButton}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type RadioButton}">
+              <Border Name="Bd" CornerRadius="6" Padding="14,6" Margin="2" Background="#00FFFFFF" BorderThickness="1" BorderBrush="#00FFFFFF">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Control.Foreground}" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource HoverBrush}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentSoftBrush}" Property="Border.Background" />
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+                  <Setter Value="{DynamicResource AccentDarkBrush}" Property="Foreground" />
+                  <Setter Property="FontWeight" Value="SemiBold" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="SegmentHost" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+      <Style x:Key="NavItem" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+              <Border Name="Bd" CornerRadius="10" Height="42" Margin="0,2" Background="#00FFFFFF">
+                <Grid>
+                  <Border Name="Pill" Width="3.5" Height="20" CornerRadius="2" HorizontalAlignment="Left" Background="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+                  <ContentPresenter Margin="14,0,10,0" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Control.Foreground}" />
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource HoverBrush}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="ListBoxItem.IsSelected" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource SelectedBrush}" Property="Border.Background" />
+                  <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+                  <Setter Property="FontWeight" Value="SemiBold" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="NavLinkBtn" TargetType="{x:Type Button}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="Bd" CornerRadius="10" Height="42" Margin="0,2" Background="#00FFFFFF" Padding="14,0,10,0">
+                <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Control.Foreground}" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource HoverBrush}" Property="Border.Background" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="PagesHost" TargetType="{x:Type TabControl}">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type TabControl}">
+              <Grid>
+                <TabPanel IsItemsHost="True" Visibility="Collapsed" />
+                <ContentPresenter Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="PageScroll" TargetType="{x:Type ScrollViewer}">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Padding" Value="28,22,28,26" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="252" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+      <Grid Margin="14,18,14,14">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="6,0,0,16">
+          <Border DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="8.5" BorderThickness="1.5" BorderBrush="#38BDF8" ClipToBounds="True">
+            <Border.Background>
+              <SolidColorBrush Color="#0B2559" />
+            </Border.Background>
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="13" />
+                <RowDefinition Height="1" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Border Grid.Row="0" CornerRadius="7,7,0,0">
+                <Border.Background>
+                  <SolidColorBrush Color="#005FB8" />
+                </Border.Background>
+                <TextBlock Text="QA" FontSize="8.8" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,-0.5,0,0" />
+              </Border>
+              <Border Grid.Row="1" Background="#7DD3FC" />
+              <TextBlock Grid.Row="2" Text="98" FontSize="17" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
+              <Canvas Grid.RowSpan="3" Width="35" Height="35" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                <Path Data="M28.2,1.2 L33.8,3 L33.3,8.2 C33.3,11.2 30.8,13.4 28.2,14.6 C25.6,13.4 23.1,11.2 23.1,8.2 L22.6,3" Fill="#10B981" Stroke="#A7F3D0" StrokeThickness="0.9" StrokeLineJoin="Round" />
+                <Path Data="M25.4,7.8 L27.4,9.8 L31.2,5.6" Stroke="#FFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+              </Canvas>
+            </Grid>
+          </Border>
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Name="TxtNavTitle" Text="Cài đặt" FontSize="16.5" FontWeight="Bold" />
+            <TextBlock Name="TxtNavVersion" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+          <Button Name="BtnFeedback" Padding="12,9" HorizontalContentAlignment="Left" ToolTip="Đề xuất tính năng mới, góp ý cải tiến hoặc báo lỗi cho nhà phát triển" Click="BtnFeedback_Click">
+            <DockPanel>
+              <Image DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center" Source="{Binding Source=idea, Converter={StaticResource Icon}}" />
+              <TextBlock Name="TxtBtnFeedback" Text="Góp ý &amp; Đề xuất tính năng" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+          </Button>
+          <Button Name="BtnClose" Margin="0,8,0,0" Padding="12,9" Style="{StaticResource PrimaryButton}" Content="Đóng" IsDefault="True" IsCancel="True" Click="BtnClose_Click" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" VerticalAlignment="Stretch" ClipToBounds="True">
+          <StackPanel Margin="0,0,0,4">
+            <TextBlock Text="TÙY CHỈNH HỆ THỐNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,2,0,6" />
+            <ListBox Name="NavList" Background="#00FFFFFF" BorderThickness="0" Padding="0" SelectedIndex="0" ItemContainerStyle="{StaticResource NavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <Control.Template>
+                <ControlTemplate TargetType="{x:Type ListBox}">
+                  <ItemsPresenter />
+                </ControlTemplate>
+              </Control.Template>
+              <ListBoxItem>
+                <DockPanel>
+                  <Image DockPanel.Dock="Left" Width="19" Height="19" Margin="0,0,12,0" Source="{Binding Source=gear, Converter={StaticResource Icon}}" />
+                  <TextBlock Name="NavGeneral" Text="Cài đặt chung" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+              </ListBoxItem>
+              <ListBoxItem>
+                <DockPanel>
+                  <Image DockPanel.Dock="Left" Width="19" Height="19" Margin="0,0,12,0" Source="{Binding Source=folder, Converter={StaticResource Icon}}" />
+                  <TextBlock Name="NavProfile" Text="Hồ sơ cài đặt" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+              </ListBoxItem>
+              <ListBoxItem>
+                <DockPanel>
+                  <Image DockPanel.Dock="Left" Width="19" Height="19" Margin="0,0,12,0" Source="{Binding Source=refresh, Converter={StaticResource Icon}}" />
+                  <TextBlock Name="NavUpdate" Text="Cập nhật phần mềm" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+              </ListBoxItem>
+              <ListBoxItem>
+                <DockPanel>
+                  <Image DockPanel.Dock="Left" Width="19" Height="19" Margin="0,0,12,0" Source="{Binding Source=info, Converter={StaticResource Icon}}" />
+                  <TextBlock Name="NavAbout" Text="Giới thiệu &amp; Bản quyền" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+              </ListBoxItem>
+              <ListBoxItem>
+                <DockPanel>
+                  <Image DockPanel.Dock="Left" Width="19" Height="19" Margin="0,0,12,0" Source="{Binding Source=sec, Converter={StaticResource Icon}}" />
+                  <TextBlock Name="NavPrivacy" Text="Quyền riêng tư" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+              </ListBoxItem>
+            </ListBox>
+            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="10,8,10,6" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+    <Border Grid.Column="1" Background="{DynamicResource WindowBgBrush}">
+      <TabControl Name="Tabs" Style="{StaticResource PagesHost}" SelectedIndex="{Binding SelectedIndex, ElementName=NavList}">
+        <TabItem Name="TabGeneral" Header="Cài đặt chung">
+          <ScrollViewer Style="{StaticResource PageScroll}">
+            <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+              <Border Style="{StaticResource HeroHeaderCard}">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Style="{StaticResource HeroIconBadge}">
+                    <Image Width="24" Height="24" Source="{Binding Source=gear, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtGenTitle" Style="{StaticResource PageTitle}" Text="Cài đặt chung" />
+                    <TextBlock Name="TxtGenSub" Style="{StaticResource PageSub}" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Name="RowElevation" Style="{StaticResource SetRow}">
+                <DockPanel>
+                  <Button Name="BtnRestartElevated" DockPanel.Dock="Right" Content="Khởi động lại với quyền Admin" Margin="16,0,0,0" Padding="12,5" FontWeight="SemiBold" Click="BtnRestartElevated_Click" />
+                  <Border Style="{StaticResource RowIcon}">
+                    <Image Width="20" Height="20" Source="{Binding Source=startup, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtElevationTitle" Style="{StaticResource RowTitle}" />
+                    <TextBlock Name="TxtElevationDesc" Style="{StaticResource RowDesc}" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <TextBlock Name="TxtGrpStartup" Style="{StaticResource GroupLabel}" />
+              <Border Style="{StaticResource SetRow}">
+                <DockPanel>
+                  <CheckBox Name="ChkStartup" DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="16,0,0,0" Click="ChkStartup_Click" />
+                  <Border Style="{StaticResource RowIcon}">
+                    <Image Width="20" Height="20" Source="{Binding Source=startup, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtStartupTitle" Style="{StaticResource RowTitle}" />
+                    <TextBlock Name="TxtStartupDesc" Style="{StaticResource RowDesc}" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource SetRow}">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" Margin="16,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton Name="RbVi" GroupName="lang" Style="{StaticResource Segment}" Click="RbLang_Click" />
+                      <RadioButton Name="RbEn" GroupName="lang" Style="{StaticResource Segment}" Click="RbLang_Click" />
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource RowIcon}">
+                    <Image Width="20" Height="20" Source="{Binding Source=net, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtLangTitle" Style="{StaticResource RowTitle}" Text="Ngôn ngữ" />
+                    <TextBlock Name="TxtLangDesc" Style="{StaticResource RowDesc}" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <TextBlock Name="TxtGrpLook" Style="{StaticResource GroupLabel}" />
+              <Border Style="{StaticResource SetRow}">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" Margin="16,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton Name="RbLight" GroupName="theme" Style="{StaticResource Segment}" Click="RbTheme_Click" />
+                      <RadioButton Name="RbDark" GroupName="theme" Style="{StaticResource Segment}" Click="RbTheme_Click" />
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource RowIcon}">
+                    <Image Width="20" Height="20" Source="{Binding Source=disp, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtThemeTitle" Style="{StaticResource RowTitle}" Text="Giao diện" />
+                    <TextBlock Name="TxtThemeDesc" Style="{StaticResource RowDesc}" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource SetRow}">
+                <StackPanel>
+                  <DockPanel>
+                    <Border Style="{StaticResource RowIcon}">
+                      <Image Width="20" Height="20" Source="{Binding Source=tools, Converter={StaticResource Icon}}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Name="TxtPaletteTitle" Style="{StaticResource RowTitle}" Text="Chủ đề màu" />
+                      <TextBlock Name="TxtPaletteDesc" Style="{StaticResource RowDesc}" />
+                    </StackPanel>
+                  </DockPanel>
+                  <WrapPanel Name="ThemeCards" Margin="0,12,0,0" />
+                  <Expander Name="ExpCustomTheme" Header="Tuỳ chỉnh màu nâng cao" Margin="0,8,0,0" FontWeight="SemiBold">
+                    <ContentControl Name="CustomThemeHost" Margin="0,12,0,0" FontWeight="Normal" />
+                  </Expander>
+                  <DockPanel Margin="2,8,0,0" Visibility="Collapsed">
+                    <CheckBox Name="ChkMica" DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="12,0,0,0" Click="ChkMica_Click" />
+                    <TextBlock Style="{StaticResource RowDesc}" VerticalAlignment="Center" Margin="0" Text="{Binding Content, ElementName=ChkMica}" />
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource SetRow}">
+                <DockPanel>
+                  <ComboBox Name="ComboUiScale" DockPanel.Dock="Right" Width="140" MinHeight="36" Margin="16,0,0,0" VerticalContentAlignment="Center" SelectionChanged="ComboUiScale_SelectionChanged">
+                    <ComboBoxItem Content="100% — Mặc định" Tag="100" />
+                    <ComboBoxItem Content="110% — Rộng hơn" Tag="110" />
+                    <ComboBoxItem Content="125% — Chữ lớn" Tag="125" />
+                  </ComboBox>
+                  <Border Style="{StaticResource RowIcon}">
+                    <Image Width="20" Height="20" Source="{Binding Source=disp, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtScaleTitle" Style="{StaticResource RowTitle}" Text="Cỡ giao diện" />
+                    <TextBlock Name="TxtScaleDesc" Style="{StaticResource RowDesc}" Text="Thay đổi cỡ chữ và nút, không cần khởi động lại." />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <TextBlock Name="TxtGrpTrayShortcut" Style="{StaticResource GroupLabel}" />
+              <Border Style="{StaticResource SetRow}" Cursor="Hand" MouseLeftButtonUp="TrayShortcut_Click">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="›" FontSize="22" VerticalAlignment="Center" Margin="16,0,4,0" Foreground="{DynamicResource TextMutedBrush}" />
+                  <Border Style="{StaticResource RowIcon}">
+                    <Image Width="20" Height="20" Source="{Binding Source=dash, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtTrayShortcutTitle" Style="{StaticResource RowTitle}" />
+                    <TextBlock Name="TxtTrayShortcutDesc" Style="{StaticResource RowDesc}" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <StackPanel Name="InstallSettingsHost" />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Name="TabProfile" Header="Hồ sơ cài đặt">
+          <ScrollViewer Style="{StaticResource PageScroll}">
+            <StackPanel Name="ProfileHost" MaxWidth="820" HorizontalAlignment="Stretch" />
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Name="TabUpdate" Header="Cập nhật phần mềm">
+          <Grid Margin="28,22,28,26" MaxWidth="820" HorizontalAlignment="Stretch">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Style="{StaticResource HeroHeaderCard}">
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Style="{StaticResource HeroIconBadge}">
+                  <Image Width="24" Height="24" Source="{Binding Source=refresh, Converter={StaticResource Icon}}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Name="TxtUpdTitle" Style="{StaticResource PageTitle}" Text="Cập nhật phần mềm" />
+                  <TextBlock Name="TxtUpdSub" Style="{StaticResource PageSub}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Card}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                  <TextBlock Name="TxtCurLabel" Style="{StaticResource MutedLabel}" />
+                  <TextBlock Name="TxtCurVersion" Style="{StaticResource BigVersion}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Name="TxtLatestLabel" Style="{StaticResource MutedLabel}" />
+                  <TextBlock Name="TxtLatestVersion" Style="{StaticResource BigVersion}" />
+                </StackPanel>
+                <Border Name="BadgeStatus" Grid.Column="2" CornerRadius="8" Padding="12,4" VerticalAlignment="Center" Background="{DynamicResource AccentSoftBrush}">
+                  <TextBlock Name="TxtStatus" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentDarkBrush}" />
+                </Border>
+              </Grid>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource Card}">
+              <DockPanel>
+                <TextBlock Name="TxtChangelogTitle" DockPanel.Dock="Top" Style="{StaticResource SecTitle}" />
+                <TextBox Name="TxtChangelog" Style="{StaticResource ReadBox}" MinHeight="64" />
+              </DockPanel>
+            </Border>
+            <StackPanel Name="PanelProgress" Grid.Row="3" Margin="0,4,0,10" Visibility="Collapsed">
+              <DockPanel Margin="0,0,0,4">
+                <TextBlock Name="TxtProgressPct" DockPanel.Dock="Right" FontWeight="SemiBold" Text="0%" />
+                <TextBlock Name="TxtProgressMsg" Style="{StaticResource MutedLabel}" VerticalAlignment="Center" />
+              </DockPanel>
+              <ProgressBar Name="BarDownload" Style="{StaticResource MiniBar}" Height="10" Value="0" />
+            </StackPanel>
+            <Border Grid.Row="4" Style="{StaticResource SetRow}" Margin="0,4,0,0">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                  <Button Name="BtnCheckUpdate" Padding="16,7" Margin="0,0,8,0" Click="BtnCheckUpdate_Click" />
+                  <Button Name="BtnApplyUpdate" Padding="16,7" Style="{StaticResource PrimaryButton}" IsEnabled="False" Click="BtnApplyUpdate_Click" />
+                </StackPanel>
+                <CheckBox Name="ChkAutoUpdate" DockPanel.Dock="Left" Style="{StaticResource Switch}" Margin="0,0,14,0" Click="ChkAutoUpdate_Click" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Name="TxtAutoUpdateTitle" Style="{StaticResource RowTitle}" />
+                  <TextBlock Name="TxtAutoUpdateDesc" Style="{StaticResource RowDesc}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </Grid>
+        </TabItem>
+        <TabItem Name="TabAbout" Header="Giới thiệu &amp; Bản quyền">
+          <ScrollViewer Style="{StaticResource PageScroll}">
+            <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+              <Border Style="{StaticResource HeroHeaderCard}">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Style="{StaticResource HeroIconBadge}">
+                    <Image Width="24" Height="24" Source="{Binding Source=info, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtAboutPageTitle" Style="{StaticResource PageTitle}" Text="Giới thiệu &amp; Bản quyền" />
+                    <TextBlock Style="{StaticResource PageSub}" Text="Thông tin phát hành, tác giả và điều khoản sử dụng phần mềm CA05 - Mở Rộng." />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Margin="0,4,0,8">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Width="56" Height="56" CornerRadius="8" Margin="0,0,16,0" VerticalAlignment="Top">
+                    <Border.Background>
+                      <SolidColorBrush Color="#005FB8" />
+                    </Border.Background>
+                    <Image Width="30" Height="30" Source="{Binding Source=logo, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="CA05 - Mở Rộng" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentDarkBrush}" />
+                    <TextBlock Name="TxtAboutVersion" Style="{StaticResource BodyText}" Margin="0,6,0,0" />
+                    <TextBlock Name="TxtAboutAuthor" Style="{StaticResource BodyText}" />
+                    <TextBlock Style="{StaticResource BodyText}">
+                      <Run Text="Zalo / Điện thoại: " /><Run Text="0333532607" /><Run Text=" - " /><Run Text="0814923222" /></TextBlock>
+                    <TextBlock Style="{StaticResource BodyText}">
+                      <Run Text="Email: " /><Run Text="nguyenchicong035@gmail.com" /></TextBlock>
+                    <TextBlock Style="{StaticResource BodyText}">
+                      <Run Text="Telegram: " /><Hyperlink NavigateUri="https://t.me/Cong_Profile" RequestNavigate="Hyperlink_RequestNavigate">t.me/Cong_Profile</Hyperlink></TextBlock>
+                    <TextBlock Text="© 2026 Nguyễn Chí Công" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Name="TxtLicenseTitle" Style="{StaticResource SecTitle}" />
+                  <TextBlock Name="TxtLicenseBody" Style="{StaticResource BodyText}" />
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Name="TxtDisclaimerTitle" Style="{StaticResource SecTitle}" />
+                  <TextBlock Name="TxtDisclaimerBody" Style="{StaticResource BodyText}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Name="TabPrivacy" Header="Quyền riêng tư">
+          <ScrollViewer Style="{StaticResource PageScroll}">
+            <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+              <Border Style="{StaticResource HeroHeaderCard}">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Style="{StaticResource HeroIconBadge}">
+                    <Image Width="24" Height="24" Source="{Binding Source=sec, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="TxtPrivacyPageTitle" Style="{StaticResource PageTitle}" Text="Quyền riêng tư" />
+                    <TextBlock Style="{StaticResource PageSub}" Text="Cam kết minh bạch dữ liệu và mã định danh cài đặt ẩn danh." />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Margin="0,4,0,8">
+                <StackPanel>
+                  <TextBlock Name="TxtPrivacyTitle" Style="{StaticResource SecTitle}" />
+                  <TextBlock Name="TxtPrivacyBody" Style="{StaticResource BodyText}" />
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Name="TxtInstallIdLabel" Style="{StaticResource SecTitle}" />
+                  <DockPanel>
+                    <Button Name="BtnCopyId" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="14,5" Click="BtnCopyId_Click" />
+                    <TextBox Name="TxtInstallId" IsReadOnly="True" FontFamily="Consolas" Padding="8,6" />
+                  </DockPanel>
+                  <TextBlock Name="TxtInstallIdHint" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+    </Border>
+  </Grid>
+</Window>

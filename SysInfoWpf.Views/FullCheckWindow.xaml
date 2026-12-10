@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SysInfoWpf.Views.FullCheckWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:svc="clr-namespace:SysInfoWpf.Services" xmlns:hero="clr-namespace:SysInfoWpf.Views.Controls" Title="CA05 - Kiểm tra tổng thể" Width="1160" Height="775" MinWidth="900" MinHeight="640" WindowStartupLocation="CenterOwner" Background="{DynamicResource WindowBgBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextRenderingMode="ClearType" xmlns:views="clr-namespace:SysInfoWpf.Views">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="CheckCard" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="20" />
+      </Style>
+      <Style x:Key="CheckTitle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="CheckHint" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextBlock.LineHeight" Value="22" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid Row="0" Margin="16,16,16,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <hero:HeroBanner x:Name="HeroFullCheck" Compact="True" Kind="Open" Title="Kiểm tra laptop &amp; PC theo từng bước" Subtitle="Rõ ràng · Không bỏ sót · Kết quả do người kiểm tra xác nhận." ShowAction="False" LiveText="TRỰC TIẾP · 0 / 14 hạng mục" StatusLine="0 / 14 hạng mục đã đánh giá" />
+      <Button Name="BtnNew" Grid.Column="1" Content="+ Tạo phiên mới" Padding="18,10" MinHeight="42" VerticalAlignment="Center" Margin="12,0,0,12" Click="BtnNew_Click" />
+    </Grid>
+    <Grid Row="1" Margin="16,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="305" />
+        <ColumnDefinition Width="14" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Style="{StaticResource CheckCard}" Padding="12">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <StackPanel Margin="7,4,7,10">
+            <TextBlock Text="CÁC HẠNG MỤC" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+            <TextBlock Name="TxtLeftProgress" Text="0 / 14 đã kiểm tra" Margin="0,6,0,0" Foreground="{DynamicResource AccentDarkBrush}" FontWeight="SemiBold" />
+          </StackPanel>
+          <ProgressBar Name="Progress" Grid.Row="1" Height="7" Margin="7,0,7,14" Minimum="0" Maximum="100" />
+          <ListBox Name="StepList" Grid.Row="2" BorderThickness="0" Background="#00FFFFFF" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="StepList_SelectionChanged">
+            <ItemsControl.ItemContainerStyle>
+              <Style TargetType="{x:Type ListBoxItem}">
+                <Setter Property="Padding" Value="5,3" />
+                <Setter Property="Margin" Value="0,2" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="MinHeight" Value="43" />
+              </Style>
+            </ItemsControl.ItemContainerStyle>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="4,6,3,6">
+                  <TextBlock FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                  <TextBlock Name="StepStatusText" Margin="0,3,0,0" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding StatusLabel}" />
+                </StackPanel>
+                <DataTemplate.Triggers>
+                  <DataTrigger Value="{x:Static svc:CheckVerdict.Passed}" Binding="{Binding Verdict}">
+                    <Setter TargetName="StepStatusText" Value="{DynamicResource OkBrush}" Property="TextBlock.Foreground" />
+                  </DataTrigger>
+                  <DataTrigger Value="{x:Static svc:CheckVerdict.Failed}" Binding="{Binding Verdict}">
+                    <Setter TargetName="StepStatusText" Value="{DynamicResource ErrBrush}" Property="TextBlock.Foreground" />
+                  </DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Row="3" Margin="7,11,7,5">
+            <TextBlock Text="LỊCH SỬ GẦN ĐÂY" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,7" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Margin="6,0,0,0" Padding="9,0" MinHeight="35" ToolTip="Xóa phiên đang xem khỏi lịch sử của máy, cần xác nhận." Click="Delete_Click" />
+              <ComboBox Name="HistoryCombo" MinHeight="35" DisplayMemberPath="DisplayTitle" ToolTip="Mở một phiên đã lưu. Các kết quả không tự đổi thành Đạt." SelectionChanged="HistoryCombo_SelectionChanged" />
+            </DockPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+          <Border Style="{StaticResource CheckCard}" Margin="0,0,0,12">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Name="TxtCategory" Text="THÔNG TIN THIẾT BỊ" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentDarkBrush}" />
+                <TextBlock Name="TxtStepIndex" Grid.Column="1" Text="01 / 14" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+              </Grid>
+              <TextBlock Name="TxtTitle" Text="Đang chuẩn bị phiên kiểm tra" Style="{StaticResource CheckTitle}" Margin="0,10,0,8" />
+              <TextBlock Name="TxtGuidance" Style="{StaticResource CheckHint}" />
+              <Border Name="AdviceBorder" Visibility="Collapsed" Background="{DynamicResource WarnBgBrush}" CornerRadius="8" Padding="12" Margin="0,14,0,0">
+                <StackPanel>
+                  <TextBlock Text="GỢI Ý KIỂM TRA TIẾP" FontWeight="Bold" FontSize="11.5" Foreground="{DynamicResource WarnBrush}" />
+                  <TextBlock Name="TxtAdvice" TextWrapping="Wrap" LineHeight="20" Margin="0,5,0,0" Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Background="{DynamicResource SectionBgBrush}" CornerRadius="8" Padding="11" Margin="0,17,0,0">
+                <TextBlock TextWrapping="Wrap" LineHeight="19" Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5" Text="Lưu ý: CA05 không tự đánh dấu Đạt. Mọi kết quả kiểm tra màn hình, bàn phím, loa, camera, v.v. cần được chính bạn xác nhận." />
+              </Border>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CheckCard}" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="KẾT QUẢ HẠNG MỤC" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+              <WrapPanel Margin="0,12,0,0">
+                <Button Content="✓  Đạt" Style="{StaticResource SuccessButton}" MinWidth="122" Margin="0,0,9,9" Click="Pass_Click" />
+                <Button Content="✕  Cần xử lý" Style="{StaticResource DangerButton}" MinWidth="136" Margin="0,0,9,9" Click="Fail_Click" />
+                <Button Content="—  Bỏ qua" MinWidth="108" Margin="0,0,9,9" Click="Skip_Click" />
+                <Button Content="↺  Chưa kiểm tra" MinWidth="145" Margin="0,0,0,9" Click="Reset_Click" />
+              </WrapPanel>
+              <TextBlock Text="Ghi chú (tối đa 1.500 ký tự)" Margin="0,12,0,6" Foreground="{DynamicResource TextMutedBrush}" />
+              <TextBox Name="NotesBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="74" MaxHeight="130" VerticalScrollBarVisibility="Auto" MaxLength="1500" LostKeyboardFocus="NotesBox_LostKeyboardFocus" />
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Content="← Trước" MinWidth="103" Margin="0,0,8,0" Click="Prev_Click" />
+                <Button Content="Tiếp theo →" Style="{StaticResource PrimaryButton}" MinWidth="125" Click="Next_Click" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CheckCard}" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="CÔNG CỤ THỬ NHANH" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+              <TextBlock Text="Các công cụ dưới đây không tự đánh dấu kết quả. Không cần kết nối Internet." Style="{StaticResource CheckHint}" Margin="0,7,0,11" />
+              <WrapPanel>
+                <Button Content="Kiểm tra màu màn hình" Margin="0,0,8,7" Click="Screen_Click" />
+                <Button Content="Kiểm tra phím bấm" Margin="0,0,8,7" Click="Keyboard_Click" />
+                <Button Content="Mở Windows Camera" Margin="0,0,8,7" Click="Camera_Click" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CheckCard}">
+            <StackPanel>
+              <TextBlock Text="THÔNG TIN PHIÊN" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+              <TextBlock Text="Tên máy / mã phiếu (không nên nhập Service Tag)" Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5" Margin="0,10,0,4" />
+              <TextBox Name="DeviceBox" MaxLength="100" />
+              <TextBlock Text="Người kiểm tra (tùy chọn)" Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5" Margin="0,10,0,4" />
+              <TextBox Name="TechnicianBox" MaxLength="80" />
+              <TextBlock Name="TxtBatteryTrend" Text="Dữ liệu sức khỏe pin sẽ xuất hiện khi Windows có phép đo hợp lệ." Style="{StaticResource CheckHint}" Margin="0,15,0,0" FontSize="12.5" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+    <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource Surface2Brush}" Padding="18,11">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Content="Lưu phiên" Style="{StaticResource PrimaryButton}" Margin="0,0,0,0" Click="Save_Click" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Name="TxtSummary" Text="Chưa có kết quả" FontSize="14" FontWeight="SemiBold" />
+          <TextBlock Name="TxtSaveInfo" Text="Lịch sử được lưu trên máy này; không tự tải lên máy chủ." FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

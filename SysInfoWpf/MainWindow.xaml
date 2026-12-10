@@ -1,0 +1,1702 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SysInfoWpf.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SysInfoWpf.Controls" xmlns:local="clr-namespace:SysInfoWpf" xmlns:m="clr-namespace:SysInfoWpf.Models" xmlns:v="clr-namespace:SysInfoWpf.Views" Title="CA05 - Mở Rộng" Width="1280" Height="760" MinWidth="900" MinHeight="580" WindowStartupLocation="CenterScreen" FontFamily="{StaticResource UiFont}" FontSize="13.5" Background="{DynamicResource WindowBgBrush}" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="InfoRowStyle" TargetType="{x:Type DataGridRow}" BasedOn="{StaticResource DataRow}">
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsHyperlink}">
+            <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding HasHelp}">
+            <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsLookedUp}">
+            <Setter Property="Background" Value="{DynamicResource WarnBgBrush}" />
+          </DataTrigger>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+          </Trigger>
+          <Trigger Property="DataGridRow.IsSelected" Value="True">
+            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+      <DataTemplate x:Key="FieldCell">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Image Name="LinkIco" Width="14" Height="14" Margin="2,0,6,0" VerticalAlignment="Center" Visibility="Collapsed" Source="{Binding Source=search, Converter={StaticResource Icon}}" />
+          <TextBlock Grid.Column="1" Style="{StaticResource FieldText}" Text="{Binding DisplayField}" />
+        </Grid>
+        <DataTemplate.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsHyperlink}">
+            <Setter TargetName="LinkIco" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+      <SolidColorBrush x:Key="DiskOkBrush" Color="#10B981" />
+      <SolidColorBrush x:Key="DiskWarnBrush" Color="#F59E0B" />
+      <SolidColorBrush x:Key="DiskCritBrush" Color="#EF4444" />
+      <Style x:Key="DiskBar" TargetType="{x:Type ProgressBar}">
+        <Setter Property="RangeBase.Minimum" Value="0" />
+        <Setter Property="RangeBase.Maximum" Value="100" />
+        <Setter Property="Height" Value="5" />
+        <Setter Property="UIElement.IsHitTestVisible" Value="False" />
+        <Setter Property="Foreground" Value="{StaticResource DiskOkBrush}" />
+        <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ProgressBar}">
+              <Grid>
+                <Border Name="PART_Track" Background="{TemplateBinding Control.Background}" CornerRadius="2.5" />
+                <Border Name="PART_Indicator" Background="{TemplateBinding Control.Foreground}" CornerRadius="2.5" HorizontalAlignment="Left" />
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <DataTemplate x:Key="ValueNormalCell">
+        <StackPanel Name="Cell" Background="#00FFFFFF" ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="30000" ToolTip="{Binding DisplayTip}">
+          <WrapPanel Orientation="Horizontal">
+            <TextBlock Name="ValTxt" Margin="0,0,8,0" Style="{StaticResource ValueText}" Text="{Binding DisplayValue}" />
+            <TextBlock Name="EstTag" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed" Text="{Binding EstimateTagText}" />
+            <c:GuessPill x:Name="GuessTxt" Margin="0,4,6,4" Visibility="Collapsed" Content="{Binding GuessTagText}" />
+            <Border Style="{StaticResource ProvTag}" Visibility="{Binding ShowProvenanceTag, Converter={StaticResource HnqaB2V}}" ToolTip="{Binding ProvenanceTip}">
+              <TextBlock Style="{StaticResource ProvTagText}" Text="{Binding ProvenanceText}" />
+            </Border>
+            <TextBlock Name="LookedTxt" Visibility="Collapsed" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Text="{Binding LookedUpText}" ToolTip="{Binding LookedUpTip}" />
+          </WrapPanel>
+          <Grid Name="DiskBarHost" Visibility="Collapsed" Margin="2,0,2,7">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="420" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ProgressBar Name="Bar" Style="{StaticResource DiskBar}" Value="{Binding UsageValue, Mode=OneWay}" />
+          </Grid>
+        </StackPanel>
+        <DataTemplate.Triggers>
+          <DataTrigger Value="True" Binding="{Binding HasUsage}">
+            <Setter TargetName="DiskBarHost" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsEstimate}">
+            <Setter TargetName="ValTxt" Property="TextBlock.FontWeight" Value="Bold" />
+            <Setter TargetName="EstTag" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsGuess}">
+            <Setter TargetName="Cell" Property="ToolTipService.IsEnabled" Value="False" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsLookedUp}">
+            <Setter TargetName="LookedTxt" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding ShowGuessTag}">
+            <Setter TargetName="GuessTxt" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="EstTag" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="LookedTxt" Property="UIElement.Visibility" Value="Collapsed" />
+          </DataTrigger>
+          <DataTrigger Value="Warn" Binding="{Binding UsageLevel}">
+            <Setter TargetName="Bar" Property="Control.Foreground" Value="{StaticResource DiskWarnBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="Crit" Binding="{Binding UsageLevel}">
+            <Setter TargetName="Bar" Property="Control.Foreground" Value="{StaticResource DiskCritBrush}" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+      <DataTemplate x:Key="ValueLinkCell">
+        <TextBlock Style="{StaticResource HyperlinkValueText}" ToolTip="{Binding DisplayLinkHint}">
+          <Run Text="{Binding DisplayValue, Mode=OneWay}" />
+          <InlineUIContainer BaselineAlignment="Center">
+            <Path Style="{StaticResource ExternalLinkIcon}" />
+          </InlineUIContainer>
+        </TextBlock>
+      </DataTemplate>
+      <DataTemplate x:Key="ValueGoogleCell">
+        <StackPanel Name="Cell" Background="#00FFFFFF" ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="30000" ToolTip="{Binding DisplayTip}">
+          <WrapPanel Orientation="Horizontal">
+            <TextBlock Name="ValTxt" Margin="0,0,8,0" Style="{StaticResource ValueText}" Text="{Binding DisplayValue}" />
+            <TextBlock Name="EstTag" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed" Text="{Binding EstimateTagText}" />
+            <c:GuessPill x:Name="GuessTxt" Margin="0,4,6,4" Visibility="Collapsed" Content="{Binding GuessTagText}" />
+            <Border Style="{StaticResource ProvTag}" Visibility="{Binding ShowProvenanceTag, Converter={StaticResource HnqaB2V}}" ToolTip="{Binding ProvenanceTip}">
+              <TextBlock Style="{StaticResource ProvTagText}" Text="{Binding ProvenanceText}" />
+            </Border>
+            <TextBlock Name="LookedTxt" Visibility="Collapsed" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Text="{Binding LookedUpText}" ToolTip="{Binding LookedUpTip}" />
+            <Button Margin="0,3,2,3" ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="30000" Style="{StaticResource GoogleLookupButtonCompact}" Content="{Binding GoogleShortText}" ToolTip="{Binding GoogleTip}" Click="GoogleButton_Click" />
+          </WrapPanel>
+        </StackPanel>
+        <DataTemplate.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsEstimate}">
+            <Setter TargetName="ValTxt" Property="TextBlock.FontWeight" Value="Bold" />
+            <Setter TargetName="EstTag" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Value="False" Binding="{Binding HasValueText}">
+            <Setter TargetName="ValTxt" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="EstTag" Property="UIElement.Visibility" Value="Collapsed" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsGuess}">
+            <Setter TargetName="Cell" Property="ToolTipService.IsEnabled" Value="False" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding IsLookedUp}">
+            <Setter TargetName="LookedTxt" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding ShowGuessTag}">
+            <Setter TargetName="GuessTxt" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="EstTag" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="LookedTxt" Property="UIElement.Visibility" Value="Collapsed" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+      <DataTemplate x:Key="StatusCell">
+        <Grid VerticalAlignment="Center" Margin="0,0,14,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <c:HelpDot x:Name="Help" Grid.Column="1" Margin="4,0,2,0" Visibility="Collapsed" />
+          <TextBlock Name="UnitTxt" FontSize="12.5" VerticalAlignment="Center" Padding="2,5" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Foreground="{DynamicResource TextDisabledBrush}" FontFamily="{StaticResource MonoFont}" Text="{Binding UnitText}" />
+          <Border Name="Pill" CornerRadius="10" Padding="10,2,10,3" Visibility="Collapsed" Style="{StaticResource Pill}">
+            <TextBlock Name="PillTxt" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource NaBrush}" Text="{Binding StateText}" />
+          </Border>
+          <c:GuessPill x:Name="EstPill" Visibility="Collapsed" Content="{Binding StateText}" />
+        </Grid>
+        <DataTemplate.Triggers>
+          <DataTrigger Value="True" Binding="{Binding HasHelp}">
+            <Setter TargetName="Help" Property="UIElement.Visibility" Value="Hidden" />
+          </DataTrigger>
+          <MultiDataTrigger>
+            <MultiDataTrigger.Conditions>
+              <Condition Value="True" Binding="{Binding HasHelp}" />
+              <Condition Value="True" Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+            </MultiDataTrigger.Conditions>
+            <Setter TargetName="Help" Property="UIElement.Visibility" Value="Visible" />
+          </MultiDataTrigger>
+          <MultiDataTrigger>
+            <MultiDataTrigger.Conditions>
+              <Condition Value="True" Binding="{Binding HasHelp}" />
+              <Condition Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+            </MultiDataTrigger.Conditions>
+            <Setter TargetName="Help" Property="UIElement.Visibility" Value="Visible" />
+          </MultiDataTrigger>
+          <DataTrigger Value="Ok" Binding="{Binding EffectiveState}">
+            <Setter TargetName="UnitTxt" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="Pill" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="Pill" Value="{DynamicResource OkBgBrush}" Property="Border.Background" />
+            <Setter TargetName="PillTxt" Value="{DynamicResource OkBrush}" Property="TextBlock.Foreground" />
+          </DataTrigger>
+          <DataTrigger Value="Warn" Binding="{Binding EffectiveState}">
+            <Setter TargetName="UnitTxt" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="Pill" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="Pill" Value="{DynamicResource WarnBgBrush}" Property="Border.Background" />
+            <Setter TargetName="PillTxt" Value="{DynamicResource WarnBrush}" Property="TextBlock.Foreground" />
+          </DataTrigger>
+          <DataTrigger Value="Error" Binding="{Binding EffectiveState}">
+            <Setter TargetName="UnitTxt" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="Pill" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="Pill" Value="{DynamicResource ErrBgBrush}" Property="Border.Background" />
+            <Setter TargetName="PillTxt" Value="{DynamicResource ErrBrush}" Property="TextBlock.Foreground" />
+          </DataTrigger>
+          <DataTrigger Value="Est" Binding="{Binding EffectiveState}">
+            <Setter TargetName="UnitTxt" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="EstPill" Property="UIElement.Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Value="NA" Binding="{Binding EffectiveState}">
+            <Setter TargetName="UnitTxt" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="Pill" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="Pill" Value="{DynamicResource NaBgBrush}" Property="Border.Background" />
+            <Setter TargetName="PillTxt" Value="{DynamicResource NaBrush}" Property="TextBlock.Foreground" />
+          </DataTrigger>
+          <DataTrigger Value="Record" Binding="{Binding EffectiveState}">
+            <Setter TargetName="UnitTxt" Property="UIElement.Visibility" Value="Collapsed" />
+            <Setter TargetName="Pill" Property="UIElement.Visibility" Value="Visible" />
+            <Setter TargetName="Pill" Value="{DynamicResource NaBgBrush}" Property="Border.Background" />
+            <Setter TargetName="PillTxt" Value="{DynamicResource NaBrush}" Property="TextBlock.Foreground" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding ShowGuessTag}">
+            <Setter TargetName="EstPill" Property="UIElement.Visibility" Value="Collapsed" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+      <Style x:Key="TagBadge" TargetType="{x:Type Button}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="Bd" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="12,4">
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Bd" Property="UIElement.Opacity" Value="0.8" />
+                </Trigger>
+                <Trigger Property="FrameworkElement.Tag" Value="copied">
+                  <Setter TargetName="Bd" Value="{DynamicResource OkBgBrush}" Property="Border.Background" />
+                  <Setter TargetName="Bd" Value="{DynamicResource OkBrush}" Property="Border.BorderBrush" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <local:InfoValueTemplateSelector x:Key="ValueCellSelector" NormalTemplate="{StaticResource ValueNormalCell}" LinkTemplate="{StaticResource ValueLinkCell}" GoogleTemplate="{StaticResource ValueGoogleCell}" />
+      <Style x:Key="NavItemStyle" TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+        <Setter Property="TreeViewItem.IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+      </Style>
+      <SolidColorBrush x:Key="HealthGoodBrush" Color="#0284C7" />
+      <SolidColorBrush x:Key="HealthCautionBrush" Color="#F59E0B" />
+      <SolidColorBrush x:Key="HealthBadBrush" Color="#EF4444" />
+      <SolidColorBrush x:Key="DiskHeroRim" Color="#00000000" />
+      <SolidColorBrush x:Key="DiskHeroSheen" Color="#00000000" />
+      <Style x:Key="DiskHeroCard" TargetType="{x:Type Border}">
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Border.Padding" Value="0" />
+        <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+      </Style>
+      <Style x:Key="ToneChipBase" TargetType="{x:Type Border}">
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="16,10,16,12" />
+        <Setter Property="Margin" Value="0,0,10,10" />
+        <Setter Property="MinWidth" Value="170" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource DiskNaBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DiskNaRimBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource DiskNaFgBrush}" />
+      </Style>
+      <Style x:Key="HealthToneChip" TargetType="{x:Type Border}" BasedOn="{StaticResource ToneChipBase}">
+        <Style.Triggers>
+          <DataTrigger Value="Good" Binding="{Binding Card.HealthTone}">
+            <Setter Property="Background" Value="{DynamicResource DiskOkBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DiskOkRimBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DiskOkFgBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="Caution" Binding="{Binding Card.HealthTone}">
+            <Setter Property="Background" Value="{DynamicResource DiskWarnBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DiskWarnRimBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DiskWarnFgBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="Bad" Binding="{Binding Card.HealthTone}">
+            <Setter Property="Background" Value="{DynamicResource DiskBadBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DiskBadRimBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DiskBadFgBrush}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="TempToneChip" TargetType="{x:Type Border}" BasedOn="{StaticResource ToneChipBase}">
+        <Style.Triggers>
+          <DataTrigger Value="Cool" Binding="{Binding Card.TempTone}">
+            <Setter Property="Background" Value="{DynamicResource DiskCoolBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DiskCoolRimBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DiskCoolFgBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="Warm" Binding="{Binding Card.TempTone}">
+            <Setter Property="Background" Value="{DynamicResource DiskWarmBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DiskWarmRimBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DiskWarmFgBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="Hot" Binding="{Binding Card.TempTone}">
+            <Setter Property="Background" Value="{DynamicResource DiskBadBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DiskBadRimBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DiskBadFgBrush}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <LinearGradientBrush x:Key="FreeStripeBrush" StartPoint="0,0" EndPoint="7,7" MappingMode="Absolute" SpreadMethod="Repeat">
+        <GradientStop Color="#5594A3B8" Offset="0" />
+        <GradientStop Color="#5594A3B8" Offset="0.45" />
+        <GradientStop Color="#1594A3B8" Offset="0.45" />
+        <GradientStop Color="#1594A3B8" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="AccentGradientBrush" Color="#005FB8" />
+      <DataTemplate x:Key="DiskChipTemplate">
+        <Border Name="Bd" CornerRadius="11" Padding="8,3" Margin="0,0,6,6" BorderThickness="1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineStrongBrush}" SnapsToDevicePixels="True" ToolTip="{Binding ToolTip}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Name="Ico" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Icon}" />
+            <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" Text="{Binding Text}" />
+          </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+          <DataTrigger Value="Interface" Binding="{Binding Tone}">
+            <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#803B82F6" />
+            <Setter TargetName="Bd" Property="Border.Background" Value="#143B82F6" />
+            <Setter TargetName="Ico" Property="TextBlock.Foreground" Value="#3B82F6" />
+          </DataTrigger>
+          <DataTrigger Value="Form" Binding="{Binding Tone}">
+            <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#808B5CF6" />
+            <Setter TargetName="Bd" Property="Border.Background" Value="#148B5CF6" />
+            <Setter TargetName="Ico" Property="TextBlock.Foreground" Value="#8B5CF6" />
+          </DataTrigger>
+          <DataTrigger Value="Tbw" Binding="{Binding Tone}">
+            <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#8014B8A6" />
+            <Setter TargetName="Bd" Property="Border.Background" Value="#1414B8A6" />
+            <Setter TargetName="Ico" Property="TextBlock.Foreground" Value="#14B8A6" />
+          </DataTrigger>
+          <DataTrigger Value="Hours" Binding="{Binding Tone}">
+            <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#80F59E0B" />
+            <Setter TargetName="Bd" Property="Border.Background" Value="#14F59E0B" />
+            <Setter TargetName="Ico" Property="TextBlock.Foreground" Value="#F59E0B" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+      <DataTemplate x:Key="DiskSegmentLabelTemplate">
+        <StackPanel Margin="0,0,6,4" Background="#00FFFFFF" ToolTip="{Binding ToolTip}">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse Width="8" Height="8" Margin="0,0,5,0" VerticalAlignment="Center" Fill="{Binding Color}" />
+            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{Binding Name}" />
+          </StackPanel>
+          <TextBlock FontSize="12" Margin="13,1,0,0" FontFamily="Consolas" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Text="{Binding Detail}" />
+        </StackPanel>
+      </DataTemplate>
+      <DataTemplate x:Key="DiskSegmentBarTemplate">
+        <Grid Height="18" Margin="0,0,1,0" ToolTip="{Binding ToolTip}">
+          <Border Name="Track" Background="{Binding SoftColor}" />
+          <ProgressBar Height="18" Background="#00FFFFFF" Style="{StaticResource MiniBar}" Value="{Binding UsedPercent, Mode=OneWay}" Foreground="{Binding Color}" />
+        </Grid>
+        <DataTemplate.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsOther}">
+            <Setter TargetName="Track" Property="Border.Background" Value="{StaticResource FreeStripeBrush}" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+      <Style x:Key="DiskTabItem" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="Margin" Value="0,0,10,10" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+        <Setter Property="FrameworkElement.FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding Title}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+              <Border Name="Bd" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="12,9,14,9" MinWidth="220" MaxWidth="360">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Border Name="IcoBox" Width="40" Height="40" CornerRadius="10" Margin="0,0,11,0" VerticalAlignment="Center" Background="{DynamicResource Surface2Brush}">
+                    <Image Width="26" Height="26" Source="{Binding TabIconKey, Converter={StaticResource Icon}}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Name="Hdr" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" Text="{Binding TabHeader}" />
+                    <TextBlock FontSize="12.5" Margin="0,1,0,0" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Text="{Binding TabMeta}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                      <Ellipse Name="Dot" Width="9" Height="9" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{DynamicResource NaBrush}" />
+                      <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Text="{Binding TabStatusText}" />
+                      <TextBlock Text="  ·  " FontSize="12.5" Foreground="{DynamicResource TextDisabledBrush}" />
+                      <TextBlock FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding TemperatureText}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <DataTrigger Value="Good" Binding="{Binding HealthLevel}">
+                  <Setter TargetName="Dot" Property="Shape.Fill" Value="{StaticResource HealthGoodBrush}" />
+                </DataTrigger>
+                <DataTrigger Value="Caution" Binding="{Binding HealthLevel}">
+                  <Setter TargetName="Dot" Property="Shape.Fill" Value="{StaticResource HealthCautionBrush}" />
+                </DataTrigger>
+                <DataTrigger Value="Bad" Binding="{Binding HealthLevel}">
+                  <Setter TargetName="Dot" Property="Shape.Fill" Value="{StaticResource HealthBadBrush}" />
+                </DataTrigger>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource HoverBrush}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="ListBoxItem.IsSelected" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentSoftBrush}" Property="Border.Background" />
+                  <Setter TargetName="Bd" Property="Border.BorderBrush" Value="{StaticResource AccentGradientBrush}" />
+                  <Setter TargetName="Bd" Property="Border.BorderThickness" Value="2" />
+                  <Setter TargetName="Bd" Property="Border.Padding" Value="11,8,13,8" />
+                  <Setter TargetName="Hdr" Value="{DynamicResource AccentDarkBrush}" Property="TextBlock.Foreground" />
+                  <Setter TargetName="IcoBox" Value="{DynamicResource SurfaceBrush}" Property="Border.Background" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <FontFamily x:Key="CdiMono">Consolas</FontFamily>
+      <Style x:Key="CdiValueBox" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource CdiFillBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CdiBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="2" />
+        <Setter Property="Border.Padding" Value="8,4" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+      </Style>
+      <BooleanToVisibilityConverter x:Key="SpecB2V" />
+      <Style x:Key="SpecTipStyle" TargetType="{x:Type ToolTip}">
+        <Setter Property="ToolTip.HasDropShadow" Value="False" />
+        <Setter Property="UIElement.IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ToolTip}">
+              <Border Margin="10" Background="{DynamicResource GpuToolTipBackground}" BorderBrush="{DynamicResource GpuToolTipBorder}" BorderThickness="1" CornerRadius="8" SnapsToDevicePixels="True" TextOptions.TextRenderingMode="ClearType">
+                <UIElement.Effect>
+                  <DropShadowEffect Color="Black" Opacity="0.25" BlurRadius="18" ShadowDepth="4" Direction="270" />
+                </UIElement.Effect>
+                <ContentPresenter TextElement.FontFamily="{StaticResource TipFont}" />
+              </Border>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <DataTemplate x:Key="SpecTipTemplate">
+        <Grid>
+          <TextBlock Margin="14,11" MaxWidth="340" TextWrapping="Wrap" FontSize="12.5" LineHeight="19" LineStackingStrategy="BlockLineHeight" Foreground="{DynamicResource GpuToolTipText}" Visibility="{Binding IsPlainTip, Converter={StaticResource SpecB2V}}" Text="{Binding ToolTip}" />
+        </Grid>
+      </DataTemplate>
+      <DataTemplate x:Key="SpecRowTemplate">
+        <StackPanel Margin="0,0,0,8" Background="#00FFFFFF" ToolTipService.InitialShowDelay="250" ToolTipService.ShowDuration="40000" ToolTipService.IsEnabled="{Binding IsPlainTip}">
+          <FrameworkElement.ToolTip>
+            <ToolTip Style="{StaticResource SpecTipStyle}" ContentTemplate="{StaticResource SpecTipTemplate}" Content="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" />
+          </FrameworkElement.ToolTip>
+          <FrameworkElement.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Sao chép giá trị" Click="SpecCopy_Click" />
+            </ContextMenu>
+          </FrameworkElement.ContextMenu>
+          <DockPanel LastChildFill="True" Margin="1,0,0,3">
+            <c:HelpDot DockPanel.Dock="Right" Margin="6,0,0,0" Visibility="{Binding HasHelp, Converter={StaticResource SpecB2V}}" />
+            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5" VerticalAlignment="Center" Text="{Binding Label}" />
+          </DockPanel>
+          <Border Style="{StaticResource CdiValueBox}">
+            <TextBlock FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" FontFamily="{StaticResource CdiMono}" Text="{Binding Value}">
+              <FrameworkElement.Style>
+                <Style TargetType="{x:Type TextBlock}">
+                  <Setter Property="Foreground" Value="{DynamicResource CdiTextBrush}" />
+                  <Style.Triggers>
+                    <DataTrigger Value="True" Binding="{Binding IsEmpty}">
+                      <Setter Property="Foreground" Value="{DynamicResource CdiEmptyBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Value="True" Binding="{Binding IsGuess}">
+                      <Setter Property="Foreground" Value="{DynamicResource EstBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+            </TextBlock>
+          </Border>
+          <WrapPanel Orientation="Horizontal">
+            <c:GuessPill Margin="0,5,10,0" Content="{Binding GuessTagText}" Visibility="{Binding IsGuess, Converter={StaticResource SpecB2V}}" />
+            <TextBlock Margin="1,5,0,0" FontSize="12.5" VerticalAlignment="Center">
+              <FrameworkElement.Style>
+                <Style TargetType="{x:Type TextBlock}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Value="True" Binding="{Binding HasCheckUrl}">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+              <Hyperlink Foreground="{DynamicResource LinkBrush}" NavigateUri="{Binding CheckUrl}" RequestNavigate="SpecCheck_RequestNavigate">Tra cứu trên Google để đối chiếu ↗</Hyperlink>
+            </TextBlock>
+          </WrapPanel>
+        </StackPanel>
+      </DataTemplate>
+      <Style x:Key="SmartRow" TargetType="{x:Type DataGridRow}" BasedOn="{StaticResource DataRow}">
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Background" Value="{DynamicResource CdiFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiTextBrush}" />
+        <Style.Triggers>
+          <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+            <Setter Property="Background" Value="{DynamicResource CdiAltBrush}" />
+          </Trigger>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter Property="Background" Value="{DynamicResource CdiSelRowBrush}" />
+          </Trigger>
+          <Trigger Property="DataGridRow.IsSelected" Value="True">
+            <Setter Property="Background" Value="{DynamicResource CdiSelRowBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource CdiTextBrush}" />
+          </Trigger>
+          <DataTrigger Value="Bad" Binding="{Binding RowLevel}">
+            <Setter Property="Background" Value="{DynamicResource CdiBadRowBrush}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="SmartCellBox" TargetType="{x:Type DataGridCell}" BasedOn="{StaticResource {x:Type DataGridCell}}">
+        <Setter Property="BorderBrush" Value="{DynamicResource CdiGridBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiTextBrush}" />
+      </Style>
+      <Style x:Key="SmartHeader" TargetType="{x:Type DataGridColumnHeader}" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter Property="Background" Value="{DynamicResource CdiHeadFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiHeadTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CdiGridBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Padding" Value="8,8" />
+      </Style>
+      <Style x:Key="SmartHeaderCenter" TargetType="{x:Type DataGridColumnHeader}" BasedOn="{StaticResource SmartHeader}">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+      </Style>
+      <Style x:Key="SmartCell" TargetType="{x:Type TextBlock}">
+        <Setter Property="TextBlock.Padding" Value="6,6" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiTextBrush}" />
+      </Style>
+      <Style x:Key="SmartIdCell" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource SmartCell}">
+        <Setter Property="FontFamily" Value="{StaticResource CdiMono}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiIdBrush}" />
+      </Style>
+      <Style x:Key="SmartNumCell" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource SmartCell}">
+        <Setter Property="FontFamily" Value="{StaticResource CdiMono}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+      </Style>
+      <Style x:Key="SmartRawCell" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource SmartCell}">
+        <Setter Property="FontFamily" Value="{StaticResource CdiMono}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiRawBrush}" />
+      </Style>
+      <Style x:Key="SmartValueCell" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource SmartCell}">
+        <Setter Property="FontFamily" Value="{StaticResource CdiMono}" />
+        <Setter Property="FontSize" Value="12.5" />
+      </Style>
+      <Style x:Key="BenchCaption" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiEmptyBrush}" />
+      </Style>
+      <Style x:Key="BenchNumber" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{StaticResource CdiMono}" />
+        <Setter Property="FontSize" Value="34" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      </Style>
+      <Style x:Key="BenchUnit" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource CdiEmptyBrush}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="6,0,0,7" />
+      </Style>
+      <local:BenchOptionTextConverter x:Key="BenchText" />
+      <Style x:Key="BenchComboItem" TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="Foreground" Value="{DynamicResource CdiTextBrush}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+              <Border Name="Bd" Background="#00FFFFFF" Padding="{TemplateBinding Control.Padding}" SnapsToDevicePixels="True">
+                <ContentPresenter />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="ComboBoxItem.IsHighlighted" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource CdiSelRowBrush}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="ListBoxItem.IsSelected" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource CdiSelRowBrush}" Property="Border.Background" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="BenchComboBox" TargetType="{x:Type ComboBox}">
+        <Setter Property="Foreground" Value="{DynamicResource CdiTextBrush}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="8,3,24,3" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource BenchComboItem}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ComboBox}">
+              <Grid Name="Root">
+                <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                  <Control.Template>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                      <Border Name="Bd" Background="{DynamicResource CdiFillBrush}" BorderBrush="{DynamicResource CdiBorderBrush}" BorderThickness="1" CornerRadius="5" SnapsToDevicePixels="True">
+                        <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" Data="M0,0 L4,4 L8,0" Stroke="#64748B" StrokeThickness="1.6" StrokeLineJoin="Round" />
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="UIElement.IsMouseOver" Value="True">
+                          <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#0EA5E9" />
+                        </Trigger>
+                        <Trigger Property="ToggleButton.IsChecked" Value="True">
+                          <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#0EA5E9" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Control.Template>
+                </ToggleButton>
+                <ContentPresenter IsHitTestVisible="False" Margin="{TemplateBinding Control.Padding}" HorizontalAlignment="Left" VerticalAlignment="Center" Content="{TemplateBinding ComboBox.SelectionBoxItem}" ContentTemplate="{TemplateBinding ComboBox.SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemsControl.ItemTemplateSelector}" />
+                <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding ComboBox.IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                  <Border MaxHeight="{TemplateBinding ComboBox.MaxDropDownHeight}" Margin="0,2,0,0" Background="{DynamicResource CdiFillBrush}" BorderBrush="{DynamicResource CdiBorderBrush}" BorderThickness="1" CornerRadius="5" SnapsToDevicePixels="True" MinWidth="{Binding ActualWidth, ElementName=Root}">
+                    <ScrollViewer>
+                      <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                    </ScrollViewer>
+                  </Border>
+                </Popup>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Root" Property="UIElement.Opacity" Value="0.5" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="BenchBtnAll" TargetType="{x:Type Button}" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+      <Style x:Key="BenchBtnRead" TargetType="{x:Type Button}" BasedOn="{StaticResource BenchBtnAll}">
+        <Setter Property="Background" Value="{DynamicResource BenchReadBrush}" />
+        <Setter Property="BorderBrush" Value="#10B981" />
+      </Style>
+      <Style x:Key="BenchBtnWrite" TargetType="{x:Type Button}" BasedOn="{StaticResource BenchBtnAll}">
+        <Setter Property="Background" Value="{DynamicResource BenchWriteBrush}" />
+        <Setter Property="BorderBrush" Value="#3B82F6" />
+      </Style>
+      <Style x:Key="TopBtnStress" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}" />
+      <Style x:Key="TopBtnWeb" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}" />
+      <Style x:Key="TopBtnTools" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}" />
+      <Style x:Key="UpdateBadgeDot" TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="Border.CornerRadius" Value="6" />
+        <Setter Property="Background" Value="{StaticResource BadgeDotBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Surface2Brush}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="UIElement.IsHitTestVisible" Value="False" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+          <Trigger Property="UIElement.IsVisible" Value="True">
+            <TriggerBase.EnterActions>
+              <BeginStoryboard Name="DotPulseSb">
+                <Storyboard RepeatBehavior="Forever" AutoReverse="True" DesiredFrameRate="10">
+                  <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.45" Duration="0:0:0.8" />
+                </Storyboard>
+              </BeginStoryboard>
+            </TriggerBase.EnterActions>
+            <TriggerBase.ExitActions>
+              <StopStoryboard BeginStoryboardName="DotPulseSb" />
+            </TriggerBase.ExitActions>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="NoticeCloseBox" TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Border.CornerRadius" Value="5" />
+        <Setter Property="Background" Value="#00FFFFFF" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Style.Triggers>
+          <Trigger Property="UIElement.IsMouseOver" Value="True">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <DockPanel Name="MainRoot">
+      <Border Name="ElevationBanner" DockPanel.Dock="Top" Background="{DynamicResource WarnBgBrush}" BorderBrush="{DynamicResource HeroChipWarnBorder}" BorderThickness="0,0,0,1" Padding="14,7" Visibility="Collapsed">
+        <DockPanel LastChildFill="True">
+          <Button Name="BtnElevationRestart" DockPanel.Dock="Right" Content="Khởi động lại với quyền Admin" Margin="12,0,0,0" Padding="12,4" FontWeight="SemiBold" Click="BtnElevationRestart_Click" />
+          <TextBlock Name="TxtElevationBanner" Text="Đang chạy quyền thường — một số tính năng cần quyền Quản trị" VerticalAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" />
+        </DockPanel>
+      </Border>
+      <Border DockPanel.Dock="Top" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="14,9">
+        <DockPanel LastChildFill="True">
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,22,0">
+            <Border Width="38" Height="38" CornerRadius="8.5" Margin="0,0,10,0" VerticalAlignment="Center" SnapsToDevicePixels="True" BorderThickness="1.5" BorderBrush="#38BDF8" ClipToBounds="True">
+              <Border.Background>
+                <SolidColorBrush Color="#0B2559" />
+              </Border.Background>
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="13" />
+                  <RowDefinition Height="1" />
+                  <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" CornerRadius="7,7,0,0">
+                  <Border.Background>
+                    <SolidColorBrush Color="#005FB8" />
+                  </Border.Background>
+                  <TextBlock Text="QA" FontSize="8.8" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,-0.5,0,0" />
+                </Border>
+                <Border Grid.Row="1" Background="#7DD3FC" />
+                <TextBlock Grid.Row="2" Text="98" FontSize="17" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
+                <Canvas Grid.RowSpan="3" Width="35" Height="35" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                  <Path Data="M28.2,1.2 L33.8,3 L33.3,8.2 C33.3,11.2 30.8,13.4 28.2,14.6 C25.6,13.4 23.1,11.2 23.1,8.2 L22.6,3" Fill="#10B981" Stroke="#A7F3D0" StrokeThickness="0.9" StrokeLineJoin="Round" />
+                  <Path Data="M25.4,7.8 L27.4,9.8 L31.2,5.6" Stroke="#FFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                </Canvas>
+              </Grid>
+            </Border>
+            <StackPanel Name="BrandText" VerticalAlignment="Center" Visibility="Collapsed">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Name="TxtBrandName" Text="CA05 - Mở Rộng" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" MaxWidth="320" VerticalAlignment="Center" />
+                <Border Name="BdBrandVersion" CornerRadius="6" Padding="7,1,7,2" Margin="8,0,0,0" VerticalAlignment="Center" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" ToolTip="Phiên bản phần mềm hiện tại">
+                  <TextBlock Name="TxtBrandVersion" Text="v1.29.0" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentDarkBrush}" VerticalAlignment="Center" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="Kiểm tra phần cứng &amp; chẩn đoán máy tính" FontSize="11.5" Foreground="{DynamicResource TextDisabledBrush}" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Name="BtnRefresh" c:Ui.Icon="refresh" Content="Làm mới" Margin="0,0,8,0" Click="BtnRefresh_Click" />
+            <Button Name="BtnStress" Style="{StaticResource TopBtnStress}" c:Ui.Icon="flame" Content="Stress Test" Margin="0,0,8,0" Click="BtnStress_Click" />
+            <Button Name="BtnTools" Style="{StaticResource TopBtnTools}" c:Ui.Icon="tools" Content="Tools" Margin="8,0,0,0" ToolTip="Test thiết bị · Quét dung lượng ổ · Dọn rác &amp; Zalo · Windows Update · Khóa phiên bản · Tiết kiệm pin" Click="BtnTools_Click" />
+            <Button Name="BtnInstall" Style="{StaticResource TopBtnTools}" c:Ui.Icon="apps" Content="Cài phần mềm" Margin="8,0,0,0" ToolTip="Cài ứng dụng thường dùng tự động và Microsoft Office" Click="BtnInstall_Click" />
+          </StackPanel>
+          <Border Name="SearchBox" DockPanel.Dock="Right" Width="240" Height="32" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" VerticalAlignment="Center">
+            <DockPanel>
+              <Image DockPanel.Dock="Left" Width="16" Height="16" Margin="10,0,2,0" Source="{Binding Source=search, Converter={StaticResource Icon}}" />
+              <Button Name="BtnClearSearch" DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Ui.Icon="clear" ToolTip="Xóa tìm kiếm" Margin="0,2,3,2" Click="BtnClearSearch_Click" />
+              <TextBox Name="TxtSearch" BorderThickness="0" Background="#00FFFFFF" Padding="6,5" Cursor="Hand" ToolTip="Tìm nhanh chức năng, công cụ hoặc thông số phần cứng" TextChanged="TxtSearch_TextChanged" PreviewMouseLeftButtonDown="TxtSearch_PreviewMouseDown" GotKeyboardFocus="TxtSearch_GotKeyboardFocus" />
+            </DockPanel>
+          </Border>
+          <Button Name="BtnQuickTheme" DockPanel.Dock="Right" Width="36" Height="30" Margin="0,0,8,0" Style="{StaticResource IconButton}" c:Ui.Icon="moon" VerticalAlignment="Center" ToolTip="Chuyển đổi nhanh Sáng / Tối" Click="BtnQuickTheme_Click" />
+          <Button Name="BtnQuickLang" DockPanel.Dock="Right" MinWidth="40" Height="30" Margin="0,0,8,0" Padding="8,0" VerticalAlignment="Center" FontWeight="SemiBold" Content="VI" ToolTip="Tiếng Việt / English" Click="BtnQuickLang_Click" />
+          <StackPanel Visibility="Collapsed">
+            <Button Name="BtnScale" Content="100%" Click="BtnScale_Click" />
+            <CheckBox Name="ChkDark" Content="Nền tối" Click="ChkDark_Click" />
+          </StackPanel>
+          <StackPanel Visibility="Collapsed">
+            <Button Name="BtnLang" Click="BtnLang_Click" />
+            <TextBlock Name="TxtLangVi" />
+            <TextBlock Name="TxtLangEn" />
+          </StackPanel>
+          <Grid DockPanel.Dock="Right" Margin="0,0,14,0" VerticalAlignment="Center">
+            <Button Name="BtnSettings" Padding="14,0" Height="30" MinWidth="104" ToolTip="Cài đặt" Click="BtnSettings_Click">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Name="TxtBtnSettingsIcon" Text="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock Name="TxtBtnSettings" Text="Cài đặt" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Border Name="BadgeUpdateIndicator" Style="{StaticResource UpdateBadgeDot}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-5,0" Panel.ZIndex="5" />
+          </Grid>
+          <Button Name="BtnNotify" DockPanel.Dock="Right" Margin="0,0,10,0" Height="30" Padding="12,0" Visibility="Collapsed" Cursor="Hand" VerticalAlignment="Center" Click="BtnNotify_Click">
+            <Control.Template>
+              <ControlTemplate TargetType="{x:Type Button}">
+                <Border Name="Bd" Background="{StaticResource BadgeDotBrush}" CornerRadius="8" Padding="{TemplateBinding Control.Padding}">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="#FFFFFFFF" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <TextBlock Name="TxtNotify" Text="{TemplateBinding ContentControl.Content}" Foreground="#FFFFFFFF" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="UIElement.IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="UIElement.Opacity" Value="0.88" />
+                  </Trigger>
+                  <Trigger Property="UIElement.IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#FFFFFFFF" />
+                    <Setter TargetName="Bd" Property="Border.BorderThickness" Value="2" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Control.Template>
+          </Button>
+          <Border />
+        </DockPanel>
+      </Border>
+      <Border Name="NoticeCard" DockPanel.Dock="Top" Visibility="Collapsed" BorderThickness="0,0,0,1" Padding="0" Cursor="Arrow" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" ClipToBounds="True" MouseLeftButtonUp="NoticeCard_Click" MouseEnter="NoticeCard_MouseEnter" MouseLeave="NoticeCard_MouseLeave">
+        <FrameworkElement.LayoutTransform>
+          <ScaleTransform x:Name="NoticeScale" ScaleY="1" />
+        </FrameworkElement.LayoutTransform>
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Grid Row="0" Margin="16,8,12,8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Name="TxtNoticeIcon" Text="📢" FontFamily="Segoe UI Emoji" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+            <TextBlock Name="TxtNotice" Grid.Column="1" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}" />
+            <TextBlock Name="TxtNoticeCountdown" Grid.Column="2" Visibility="Collapsed" Margin="12,0,6,0" VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" />
+            <Border Name="BtnNoticeClose" Grid.Column="3" Margin="4,0,0,0" Style="{StaticResource NoticeCloseBox}" MouseLeftButtonUp="NoticeClose_Click">
+              <TextBlock Text="✕" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+            </Border>
+          </Grid>
+          <Border Name="NoticeProgressTrack" Grid.Row="1" Height="3" Visibility="Collapsed" Background="#00FFFFFF">
+            <Border Name="NoticeProgress" Background="{DynamicResource TextMutedBrush}" Opacity="0.55" RenderTransformOrigin="0,0.5">
+              <UIElement.RenderTransform>
+                <ScaleTransform x:Name="NoticeProgressScale" ScaleX="1" />
+              </UIElement.RenderTransform>
+            </Border>
+          </Border>
+        </Grid>
+      </Border>
+      <StatusBar DockPanel.Dock="Bottom">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+            </Grid>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <StatusBarItem Grid.Column="0" HorizontalContentAlignment="Stretch">
+          <TextBlock Name="TxtStatus" Text="Sẵn sàng" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </StatusBarItem>
+        <StatusBarItem Grid.Column="1" HorizontalAlignment="Right">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Name="TxtCopyright" Margin="0,0,18,0" TextTrimming="CharacterEllipsis" FontSize="11.5" Foreground="{DynamicResource TextDisabledBrush}">
+              <Run Name="RunCopyPrefix" Text="© Bản quyền thuộc về " />
+              <Run Name="RunCopyName" Text="Nguyễn Chí Công" FontWeight="SemiBold" />
+              <Run Name="RunCopySep" Text=" • " />
+              <Hyperlink NavigateUri="https://t.me/Cong_Profile" RequestNavigate="CopyrightNavigate">t.me/Cong_Profile</Hyperlink>
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="Tải CPU &amp; Xung nhịp hoạt động thực tế (cập nhật mỗi giây)">
+              <Image Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Source="{Binding Source=cpu, Converter={StaticResource Icon}}" />
+              <TextBlock Name="TxtFooterCpu" Text="CPU: --% · -- GHz" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,18,0" VerticalAlignment="Center" ToolTip="Pin - cập nhật mỗi 1,5 giây">
+              <c:Win11BatteryControl x:Name="BatIcon" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
+              <TextBlock Name="TxtBattery" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Name="TxtAdmin" />
+          </StackPanel>
+        </StatusBarItem>
+      </StatusBar>
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="235" MinWidth="195" MaxWidth="335" />
+          <ColumnDefinition Width="5" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBgBrush}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Margin="0">
+              <TextBlock Name="TxtNavHeader" Text="DANH MỤC" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="18,14,0,4" />
+            </StackPanel>
+            <Grid Row="1" ClipToBounds="True">
+              <TreeView Name="Tree" ItemContainerStyle="{StaticResource NavItemStyle}" Padding="0" ClipToBounds="True" VirtualizingPanel.IsVirtualizing="False" ScrollViewer.CanContentScroll="False" SelectedItemChanged="Tree_SelectedItemChanged" PreviewMouseLeftButtonUp="Tree_PreviewMouseLeftButtonUp">
+                <Control.Template>
+                  <ControlTemplate TargetType="{x:Type TreeView}">
+                    <Border Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" SnapsToDevicePixels="True" ClipToBounds="True">
+                      <ScrollViewer Name="_tv_scrollviewer_" Focusable="False" Padding="0" ClipToBounds="True" CanContentScroll="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsPresenter Margin="0,8,0,6" />
+                      </ScrollViewer>
+                    </Border>
+                  </ControlTemplate>
+                </Control.Template>
+                <ItemsControl.ItemTemplate>
+                  <HierarchicalDataTemplate ItemContainerStyle="{StaticResource NavItemStyle}" ItemsSource="{Binding Children}">
+                    <StackPanel Orientation="Horizontal">
+                      <Image Width="18" Height="18" Margin="0,0,9,0" VerticalAlignment="Center" Source="{Binding Icon, Converter={StaticResource Icon}}" />
+                      <TextBlock Name="Ttl" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                    </StackPanel>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsGroup}">
+                        <Setter TargetName="Ttl" Property="TextBlock.FontWeight" Value="SemiBold" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </HierarchicalDataTemplate>
+                </ItemsControl.ItemTemplate>
+              </TreeView>
+              <Rectangle Height="8" VerticalAlignment="Top" Margin="0,0,10,0" IsHitTestVisible="False" Fill="{DynamicResource SidebarBgBrush}">
+                <UIElement.OpacityMask>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="Black" Offset="0" />
+                    <GradientStop Color="#00000000" Offset="1" />
+                  </LinearGradientBrush>
+                </UIElement.OpacityMask>
+              </Rectangle>
+            </Grid>
+            <StackPanel Grid.Row="2" Margin="0,6,0,0">
+              <Border Name="UpdateCard" Visibility="Collapsed" CornerRadius="8" Padding="10,8" Margin="10,0,10,8" BorderThickness="1" Cursor="Hand" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" MouseLeftButtonUp="UpdateCard_Click">
+                <StackPanel>
+                  <TextBlock Name="TxtUpdateTitle" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AccentDarkBrush}" />
+                  <TextBlock Name="TxtUpdateSub" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Name="cardSponsor" Visibility="Collapsed" Margin="10,0,10,12" HorizontalAlignment="Stretch" CornerRadius="10" BorderThickness="1" Cursor="Hand" SnapsToDevicePixels="True" ClipToBounds="True" MouseLeftButtonUp="SponsorCard_Click">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type Border}">
+                    <Setter Property="Background" Value="{DynamicResource SponsorBgBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource SponsorBorderBrush}" />
+                    <Style.Triggers>
+                      <Trigger Property="UIElement.IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SponsorHoverBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                      </Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0">
+                    <Border.Background>
+                      <SolidColorBrush Color="#005FB8" />
+                    </Border.Background>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="10,8,8,10">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="4" Padding="6,1" Background="{DynamicResource SponsorBadgeBgBrush}">
+                        <TextBlock Name="TxtSponsorBadge" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource SponsorBadgeFgBrush}" />
+                      </Border>
+                      <Border Name="btnAdClose" Grid.Column="1" Width="20" Height="18" CornerRadius="9" Cursor="Hand" HorizontalAlignment="Right" VerticalAlignment="Center" MouseLeftButtonUp="SponsorClose_Click">
+                        <FrameworkElement.Style>
+                          <Style TargetType="{x:Type Border}">
+                            <Setter Property="Background" Value="#00FFFFFF" />
+                            <Setter Property="UIElement.Opacity" Value="0.35" />
+                            <Style.Triggers>
+                              <DataTrigger Value="True" Binding="{Binding IsMouseOver, ElementName=cardSponsor}">
+                                <Setter Property="UIElement.Opacity" Value="0.75" />
+                              </DataTrigger>
+                              <Trigger Property="UIElement.IsMouseOver" Value="True">
+                                <Setter Property="UIElement.Opacity" Value="1" />
+                                <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+                              </Trigger>
+                            </Style.Triggers>
+                          </Style>
+                        </FrameworkElement.Style>
+                        <TextBlock Name="TxtAdToggle" Text="✕" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                      </Border>
+                    </Grid>
+                    <Image Name="SponsorImage" Visibility="Collapsed" MaxHeight="70" Stretch="Uniform" Margin="0,8,0,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <Border Name="SponsorHtmlHost" Visibility="Collapsed" Margin="0,8,0,0" Height="90" ClipToBounds="True" />
+                    <Grid Name="SponsorInfoRow" Margin="0,7,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <Border Name="SponsorAvatar" Width="32" Height="32" CornerRadius="16" Margin="0,0,9,0" VerticalAlignment="Center">
+                        <Border.Background>
+                          <SolidColorBrush Color="#005FB8" />
+                        </Border.Background>
+                        <TextBlock Name="TxtSponsorInitials" Text="HQ" FontSize="12" FontWeight="Bold" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Name="txtAdTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Foreground="{DynamicResource TextBrush}" />
+                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,1,0,0">
+                          <TextBlock Name="TxtSponsorDomain" FontSize="12" TextWrapping="NoWrap" Foreground="{DynamicResource AccentBrush}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                        </Viewbox>
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Name="txtAdDesc" FontSize="12" Margin="0,6,0,0" MaxHeight="30" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SponsorDescBrush}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Style="{StaticResource SlimSplitter}" />
+        <ScrollViewer Name="WorkspaceScroll" Grid.Column="2" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <Grid Name="WorkspaceGrid" Margin="18,14,18,12" Height="400" VerticalAlignment="Top">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Name="HdrGrid" Row="0" Margin="0,0,0,14">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Border Name="HdrIconBox" Width="48" Height="48" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Margin="0,0,14,0">
+                <Image Name="HdrIcon" Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Name="TxtTitle" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Name="TxtSubtitle" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+              </StackPanel>
+              <StackPanel Name="StoTabs" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed" />
+              <StackPanel Name="BatHdrButtons" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                <Button Name="BtnHdrBatSaver" Style="{StaticResource TagBadge}" Margin="12,0,0,0" ToolTip="Tắt Turbo Boost khi dùng pin, tự động bật Tiết kiệm pin và Thông báo pin yếu bảo vệ pin" Click="BtnHdrBatSaver_Click">
+                  <TextBlock Name="TxtHdrBatSaver" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentDarkBrush}" Text="⚡  Tiết kiệm pin" />
+                </Button>
+                <Button Name="BtnHdrWinReport" Style="{StaticResource TagBadge}" Margin="8,0,0,0" Click="BtnHdrWinReport_Click">
+                  <TextBlock Name="TxtHdrWinReport" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentDarkBrush}" Text="Mở báo cáo pin của Windows" />
+                </Button>
+              </StackPanel>
+              <Button Name="BtnServiceTag" Grid.Column="3" Style="{StaticResource TagBadge}" Margin="12,0,10,0" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Bấm để sao chép Service Tag" Click="BtnServiceTag_Click">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="Service Tag: " FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                  <TextBlock Name="TxtServiceTag" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentDarkBrush}" VerticalAlignment="Center" />
+                  <Image Name="ImgServiceTag" Width="15" Height="15" Margin="8,0,0,0" VerticalAlignment="Center" Source="{Binding Source=copy, Converter={StaticResource Icon}}" />
+                </StackPanel>
+              </Button>
+              <Border Name="CountPill" Grid.Column="4" Style="{StaticResource Pill}" Background="{DynamicResource NaBgBrush}" Padding="10,3" VerticalAlignment="Center">
+                <TextBlock Name="TxtCount" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" />
+              </Border>
+            </Grid>
+            <Grid Name="GlancePanel" Row="2" Margin="0,0,-10,14">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Name="ColHudCpu" Width="*" />
+                <ColumnDefinition Name="ColHudGpu" Width="*" />
+                <ColumnDefinition Name="ColHudDgpu" Width="0" />
+                <ColumnDefinition Name="ColHudRam" Width="*" />
+                <ColumnDefinition Name="ColHudTemp" Width="0" />
+                <ColumnDefinition Name="ColHudBat" Width="0" />
+              </Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Style="{StaticResource Chip}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{Binding Source=cpu, Converter={StaticResource Icon}}" />
+                    <TextBlock Text="CPU đang dùng" Style="{StaticResource ChipLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Name="ChipCpuVal" Text="--" Style="{StaticResource ChipValue}" />
+                  <ProgressBar Name="ChipCpuBar" Style="{StaticResource MiniBar}" Foreground="{DynamicResource LoadBrush}" Margin="0,6,0,5" />
+                  <TextBlock Name="ChipCpuSub" Text="Tổng tải CPU" Style="{StaticResource ChipSub}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Style="{StaticResource Chip}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Image Name="ChipGpuIcon" Width="18" Height="18" Margin="0,0,7,0" Source="{Binding Source=gpu, Converter={StaticResource Icon}}" />
+                    <TextBlock Name="ChipGpuLbl" Text="GPU đang dùng" Style="{StaticResource ChipLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Name="ChipGpuVal" Text="--" Style="{StaticResource ChipValue}" />
+                  <ProgressBar Name="ChipGpuBar" Style="{StaticResource MiniBar}" Foreground="{DynamicResource FanBrush}" Margin="0,6,0,5" />
+                  <TextBlock Name="ChipGpuSub" Text="-" Style="{StaticResource ChipSub}" />
+                  <TextBlock Name="ChipGpuLive" Style="{StaticResource ChipSub}" Margin="0,2,0,0" Visibility="Collapsed" />
+                </StackPanel>
+              </Border>
+              <Border Name="ChipDgpuCard" Grid.Column="2" Style="{StaticResource Chip}" Visibility="Collapsed">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{Binding Source=dgpu, Converter={StaticResource Icon}}" />
+                    <TextBlock Text="GPU Rời" Style="{StaticResource ChipLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Name="ChipDgpuVal" Text="--" Style="{StaticResource ChipValue}" MinHeight="30" TextWrapping="Wrap" />
+                  <ProgressBar Name="ChipDgpuBar" Style="{StaticResource MiniBar}" Foreground="{DynamicResource DgpuBrush}" Margin="0,6,0,5" />
+                  <TextBlock Name="ChipDgpuSub" Text="-" Style="{StaticResource ChipSub}" />
+                  <TextBlock Name="ChipDgpuLive" Style="{StaticResource ChipSub}" Margin="0,2,0,0" Visibility="Collapsed" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="3" Style="{StaticResource Chip}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{Binding Source=ram, Converter={StaticResource Icon}}" />
+                    <TextBlock Name="ChipRamLbl" Text="RAM đang dùng" Style="{StaticResource ChipLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Name="ChipRamVal" Text="--" Style="{StaticResource ChipValue}" />
+                  <ProgressBar Name="ChipRamBar" Style="{StaticResource MiniBar}" Foreground="{DynamicResource MemBrush}" Margin="0,6,0,5" />
+                  <TextBlock Name="ChipRamSub" Text="-" Style="{StaticResource ChipSub}" />
+                </StackPanel>
+              </Border>
+              <Border Name="ChipTempCard" Grid.Column="4" Style="{StaticResource Chip}" Visibility="Collapsed">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{Binding Source=temp, Converter={StaticResource Icon}}" />
+                    <TextBlock Name="ChipTempLbl" Text="Nhiệt độ" Style="{StaticResource ChipLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Name="ChipTempVal" Text="--" Style="{StaticResource ChipValue}" />
+                  <ProgressBar Name="ChipTempBar" Style="{StaticResource MiniBar}" Foreground="{DynamicResource TempCoolBrush}" Margin="0,6,0,5" />
+                  <TextBlock Name="ChipTempSub" Text="Đang dò cảm biến..." Style="{StaticResource ChipSub}" TextWrapping="Wrap" MaxHeight="30" />
+                  <TextBlock Name="ChipTempLive" Style="{StaticResource ChipSub}" Margin="0,2,0,0" Visibility="Collapsed" />
+                </StackPanel>
+              </Border>
+              <Border Name="ChipBatCard" Grid.Column="5" Style="{StaticResource Chip}" Visibility="Collapsed">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Image Width="18" Height="18" Margin="0,0,7,0" Source="{Binding Source=bat, Converter={StaticResource Icon}}" />
+                    <TextBlock Name="ChipBatLbl" Text="Pin" Style="{StaticResource ChipLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Name="ChipBatVal" Text="--" Style="{StaticResource ChipValue}" />
+                  <ProgressBar Name="ChipBatBar" Style="{StaticResource MiniBar}" Foreground="{DynamicResource OkBrush}" Margin="0,6,0,5" />
+                  <TextBlock Name="ChipBatSub" Text="-" Style="{StaticResource ChipSub}" TextWrapping="Wrap" MaxHeight="30" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Border Name="QuickSpecsCard" Grid.Row="3" Visibility="Collapsed" Margin="0,0,0,14" CornerRadius="8" Padding="14,12" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SurfaceBrush}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="44" Height="44" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" Margin="0,0,12,0" VerticalAlignment="Center">
+                  <Image Width="28" Height="28" Source="{Binding Source=pc, Converter={StaticResource Icon}}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="TÓM TẮT CẤU HÌNH" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentDarkBrush}" />
+                  <TextBox Name="TxtQuickSpecs" IsReadOnly="True" BorderThickness="0" Background="#00FFFFFF" Padding="0" Margin="0,3,0,0" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" ToolTip="Có thể bôi đen để chép một phần, hoặc bấm Copy cấu hình để chép cả dòng" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Name="BtnCopySpecs" Style="{StaticResource PrimaryButton}" c:Ui.Icon="copy" Content="Copy cấu hình" Margin="12,0,0,0" Padding="14,7" VerticalAlignment="Center" ToolTip="Chép dòng cấu hình vào Clipboard (dán vào tin nhắn / bảng báo giá)" Click="BtnCopySpecs_Click" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <StackPanel Name="RamStrip" Grid.Row="3" Visibility="Collapsed" Margin="0,0,0,14">
+              <DockPanel Margin="2,0,0,8">
+                <TextBlock Name="RamStripTitle" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                <TextBlock Name="RamStripHint" Margin="12,0,0,0" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+              </DockPanel>
+              <Border Name="RamSlotBoard" Margin="0,0,0,10" Visibility="Collapsed" />
+              <ScrollViewer MaxHeight="244" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <WrapPanel Name="RamCards" Orientation="Horizontal" />
+              </ScrollViewer>
+            </StackPanel>
+            <Border Name="PageHeroCard" Grid.Row="3" Visibility="Collapsed" Margin="0,0,0,14" />
+            <Border Name="InfoCard" Grid.Row="4" Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+              <DataGrid Name="InfoGrid" BorderThickness="0" RowStyle="{StaticResource InfoRowStyle}" AlternationCount="2" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" ClipboardCopyMode="None" PreviewKeyDown="InfoGrid_PreviewKeyDown" PreviewMouseLeftButtonUp="Grid_PreviewMouseLeftButtonUp">
+                <FrameworkElement.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Mở liên kết trong trình duyệt" Click="MenuOpenLink_Click" />
+                    <MenuItem Header="Sao chép địa chỉ liên kết" Click="MenuCopyLink_Click" />
+                    <Separator />
+                    <MenuItem Header="Sao chép giá trị" Click="MenuCopyValue_Click" />
+                    <MenuItem Header="Sao chép cả dòng" Click="MenuCopyRow_Click" />
+                    <Separator />
+                    <MenuItem Header="Làm mới" Click="BtnRefresh_Click" />
+                  </ContextMenu>
+                </FrameworkElement.ContextMenu>
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="THUỘC TÍNH" Width="3*" MinWidth="155" CellTemplate="{StaticResource FieldCell}" />
+                  <DataGridTemplateColumn Header="GIÁ TRỊ" Width="6*" MinWidth="200" CellTemplateSelector="{StaticResource ValueCellSelector}" />
+                  <DataGridTemplateColumn Header="TRẠNG THÁI / ĐƠN VỊ" Width="2*" MinWidth="180" CellTemplate="{StaticResource StatusCell}" />
+                </DataGrid.Columns>
+                <ItemsControl.GroupStyle>
+                  <GroupStyle>
+                    <GroupStyle.ContainerStyle>
+                      <Style TargetType="{x:Type GroupItem}">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Items[0].DisplaySection}" />
+                        <Setter Property="Template">
+                          <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type GroupItem}">
+                              <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,10">
+                                <Expander Style="{StaticResource SectionExpander}" Header="{Binding}" AutomationProperties.Name="{Binding Items[0].DisplaySection}" IsExpanded="{Binding Name, Mode=OneTime, Converter={StaticResource SectionOpen}}">
+                                  <HeaderedContentControl.HeaderTemplate>
+                                    <DataTemplate>
+                                      <StackPanel Orientation="Horizontal">
+                                        <Image Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Source="{Binding Items[0].SectionIcon, Converter={StaticResource Icon}}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding Items[0].DisplaySection}" />
+                                        <Border Style="{StaticResource Pill}" Background="{DynamicResource NaBgBrush}" Padding="7,0" Margin="10,0,0,0">
+                                          <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding ItemCount}" />
+                                        </Border>
+                                      </StackPanel>
+                                    </DataTemplate>
+                                  </HeaderedContentControl.HeaderTemplate>
+                                  <ItemsPresenter />
+                                </Expander>
+                              </Border>
+                            </ControlTemplate>
+                          </Setter.Value>
+                        </Setter>
+                      </Style>
+                    </GroupStyle.ContainerStyle>
+                  </GroupStyle>
+                </ItemsControl.GroupStyle>
+              </DataGrid>
+            </Border>
+            <v:BatteryTestView x:Name="BatteryTestPage" Grid.Row="2" Grid.RowSpan="3" Visibility="Collapsed" />
+            <v:SensorsView x:Name="SensorsPage" Grid.Row="2" Grid.RowSpan="3" Visibility="Collapsed" />
+            <v:DiskPartitionView x:Name="PartitionPage" Grid.Row="2" Grid.RowSpan="3" Visibility="Collapsed" />
+            <Grid Name="GpuScroll" Row="4" Visibility="Collapsed">
+              <FrameworkElement.Resources>
+                <ResourceDictionary>
+                  <Style x:Key="GpuSelectorList" TargetType="{x:Type ListBox}">
+                    <Setter Property="Background" Value="#00FFFFFF" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+                    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+                  </Style>
+                  <Style x:Key="GpuSelectorItem" TargetType="{x:Type ListBoxItem}">
+                    <Setter Property="Margin" Value="0,0,8,0" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="UIElement.SnapsToDevicePixels" Value="True" />
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                          <Border Name="Card" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                            <ContentPresenter />
+                          </Border>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="UIElement.IsMouseOver" Value="True">
+                              <Setter TargetName="Card" Value="{DynamicResource HoverBrush}" Property="Border.Background" />
+                              <Setter TargetName="Card" Value="{DynamicResource FanBrush}" Property="Border.BorderBrush" />
+                            </Trigger>
+                            <MultiDataTrigger>
+                              <MultiDataTrigger.Conditions>
+                                <Condition Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" />
+                                <Condition Value="True" Binding="{Binding IsOnboard}" />
+                              </MultiDataTrigger.Conditions>
+                              <Setter TargetName="Card" Property="Border.Background" Value="#260891B2" />
+                              <Setter TargetName="Card" Value="{DynamicResource FanBrush}" Property="Border.BorderBrush" />
+                              <Setter TargetName="Card" Property="Border.BorderThickness" Value="2" />
+                              <Setter TargetName="Card" Property="UIElement.Effect" Value="{x:Null}" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                              <MultiDataTrigger.Conditions>
+                                <Condition Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" />
+                                <Condition Value="True" Binding="{Binding IsDiscrete}" />
+                              </MultiDataTrigger.Conditions>
+                              <Setter TargetName="Card" Property="Border.Background" Value="#26EA580C" />
+                              <Setter TargetName="Card" Value="{DynamicResource DgpuBrush}" Property="Border.BorderBrush" />
+                              <Setter TargetName="Card" Property="Border.BorderThickness" Value="2" />
+                              <Setter TargetName="Card" Property="UIElement.Effect" Value="{x:Null}" />
+                            </MultiDataTrigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </ResourceDictionary>
+              </FrameworkElement.Resources>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <StackPanel Grid.Row="0" Margin="0,0,10,8">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type StackPanel}">
+                    <Style.Triggers>
+                      <DataTrigger Value="1" Binding="{Binding GpuTabs.Count}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+                <ListBox Name="GpuSelector" Style="{StaticResource GpuSelectorList}" ItemContainerStyle="{StaticResource GpuSelectorItem}" ItemsSource="{Binding GpuTabs}" SelectedItem="{Binding SelectedItem, ElementName=GpuTabControl, Mode=TwoWay}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                          <TextBlock FontFamily="{StaticResource TipFont}" FontSize="14.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}" Text="{Binding SelectorTitle}" />
+                          <Border Name="RoleTag" HorizontalAlignment="Left" Margin="0,5,0,0" Padding="9,2" CornerRadius="9" BorderThickness="1">
+                            <TextBlock Name="RoleTagText" FontFamily="{StaticResource TipFont}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding RoleBadgeText, StringFormat=[ {0} ]}" />
+                          </Border>
+                        </StackPanel>
+                        <Border Name="PowerPill" Grid.Column="1" Margin="10,0,0,0" Padding="9,3" CornerRadius="10" VerticalAlignment="Top" BorderThickness="1" ToolTip="{Binding StatusText}">
+                          <TextBlock Name="PowerPillText" FontFamily="{StaticResource TipFont}" FontSize="12" FontWeight="SemiBold" Text="{Binding PowerStatusText}" />
+                        </Border>
+                      </Grid>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Value="True" Binding="{Binding IsOnboard}">
+                          <Setter TargetName="RoleTag" Property="Border.BorderBrush" Value="#7DD3FC" />
+                          <Setter TargetName="RoleTag" Property="Border.Background" Value="#1A38BDF8" />
+                          <Setter TargetName="RoleTagText" Value="{DynamicResource FanBrush}" Property="TextBlock.Foreground" />
+                        </DataTrigger>
+                        <DataTrigger Value="True" Binding="{Binding IsDiscrete}">
+                          <Setter TargetName="RoleTag" Property="Border.BorderBrush" Value="#A855F7" />
+                          <Setter TargetName="RoleTag" Property="Border.Background" Value="#26F59E0B" />
+                          <Setter TargetName="RoleTagText" Value="{DynamicResource DgpuBrush}" Property="TextBlock.Foreground" />
+                        </DataTrigger>
+                        <DataTrigger Value="True" Binding="{Binding IsRunning}">
+                          <Setter TargetName="PowerPill" Property="Border.BorderBrush" Value="#4D22C55E" />
+                          <Setter TargetName="PowerPill" Property="Border.Background" Value="#1A22C55E" />
+                          <Setter TargetName="PowerPillText" Value="{DynamicResource OkBrush}" Property="TextBlock.Foreground" />
+                        </DataTrigger>
+                        <DataTrigger Value="True" Binding="{Binding IsSleeping}">
+                          <Setter TargetName="PowerPill" Property="Border.BorderBrush" Value="#66EAB308" />
+                          <Setter TargetName="PowerPill" Property="Border.Background" Value="#1AEAB308" />
+                          <Setter TargetName="PowerPillText" Value="{DynamicResource WarnBrush}" Property="TextBlock.Foreground" />
+                        </DataTrigger>
+                        <DataTrigger Value="True" Binding="{Binding IsDriverMissing}">
+                          <Setter TargetName="PowerPill" Value="{DynamicResource WarnBrush}" Property="Border.BorderBrush" />
+                          <Setter TargetName="PowerPill" Value="{DynamicResource WarnBgBrush}" Property="Border.Background" />
+                          <Setter TargetName="PowerPillText" Value="{DynamicResource WarnBrush}" Property="TextBlock.Foreground" />
+                        </DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ListBox>
+                <TextBlock Margin="2,8,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}">
+                  <Run FontWeight="Bold" Foreground="{DynamicResource FanBrush}" Text="Onboard" /> <Run Text=" (tích hợp): GPU có sẵn trong CPU hoặc mainboard, dùng chung RAM, tiết kiệm điện.   " /> <Run FontWeight="Bold" Foreground="{DynamicResource DgpuBrush}" Text="Card rời" /> <Run Text=" (discrete): card đồ họa riêng có VRAM riêng, mạnh hơn, tốn điện hơn. Laptop thường tự bật card rời khi chơi game / render, còn lại chạy card onboard (card rời ngủ D3 Cold để tiết kiệm pin)." /></TextBlock>
+              </StackPanel>
+              <ScrollViewer Grid.Row="1" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,10,8">
+                  <TextBlock Name="GpuEmpty" Visibility="Collapsed" Margin="4,16,0,0" FontSize="14" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Text="Đang nhận diện card đồ họa..." />
+                  <TabControl Name="GpuTabControl" Padding="12,12,12,4" ItemsSource="{Binding GpuTabs}">
+                    <Control.Template>
+                      <ControlTemplate TargetType="{x:Type TabControl}">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8">
+                          <Grid>
+                            <StackPanel Name="HeaderPanel" IsItemsHost="True" Visibility="Collapsed" />
+                            <ContentPresenter Name="PART_SelectedContentHost" Margin="{TemplateBinding Control.Padding}" Content="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}}" ContentTemplate="{Binding ContentTemplate, RelativeSource={RelativeSource TemplatedParent}}" />
+                          </Grid>
+                        </Border>
+                      </ControlTemplate>
+                    </Control.Template>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding TabHeader}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                    <TabControl.ContentTemplate>
+                      <DataTemplate>
+                        <local:GpuDashboardCard />
+                      </DataTemplate>
+                    </TabControl.ContentTemplate>
+                  </TabControl>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+            <ScrollViewer Name="StorageScroll" Grid.Row="4" Visibility="Collapsed" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="0,0,10,8">
+                <ListBox Name="DiskTabs" Visibility="Collapsed" Margin="0,0,0,6" Padding="0" Background="#00FFFFFF" BorderThickness="0" ItemContainerStyle="{StaticResource DiskTabItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" SelectionChanged="DiskTabs_SelectionChanged">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ListBox>
+                <TextBlock Name="StorageEmpty" Visibility="Collapsed" Margin="4,16,0,0" FontSize="14" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Text="Không đọc được thông tin ổ đĩa nào (xem mục Kiểm tra lỗi)." />
+                <StackPanel Name="DiskDetail" DataContext="{Binding SelectedItem, ElementName=DiskTabs}">
+                  <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="2,0,0,14" Text="{Binding Title}" ToolTip="{Binding Title}" />
+                  <StackPanel Visibility="{Binding ShowInfo, Converter={StaticResource HnqaB2V}}">
+                    <Border Style="{StaticResource DiskHeroCard}" Margin="0,0,0,14">
+                      <Grid>
+                        <Border CornerRadius="8" Background="{StaticResource DiskHeroSheen}" IsHitTestVisible="False" />
+                        <StackPanel Margin="18,16,18,14">
+                          <WrapPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource HealthToneChip}" ToolTip="{Binding HealthTooltip}">
+                              <StackPanel>
+                                <DockPanel LastChildFill="True">
+                                  <c:HelpDot DockPanel.Dock="Right" Key="sto.health" Margin="8,0,0,0" Value="{Binding TabStatusText}" Subject="{Binding Title}" Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}" BorderBrush="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}" />
+                                  <TextBlock Text="SỨC KHỎE" FontSize="12" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock FontSize="26" FontWeight="Bold" Margin="0,2,0,0" Text="{Binding Card.HealthText}" />
+                                <TextBlock FontSize="12" TextWrapping="Wrap" MaxWidth="260" Opacity="0.9" Text="{Binding Card.HealthNote}" Visibility="{Binding Card.HasHealthNote, Converter={StaticResource HnqaB2V}}" />
+                              </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource TempToneChip}" ToolTip="{Binding Card.TempNote}">
+                              <StackPanel>
+                                <DockPanel LastChildFill="True">
+                                  <c:HelpDot DockPanel.Dock="Right" Key="sto.temp" Margin="8,0,0,0" Value="{Binding TemperatureText}" Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}" BorderBrush="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}" />
+                                  <TextBlock Text="NHIỆT ĐỘ" FontSize="12" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock FontSize="26" FontWeight="Bold" Margin="0,2,0,0" Text="{Binding Card.TempText}" />
+                                <TextBlock FontSize="12" TextWrapping="Wrap" MaxWidth="260" Opacity="0.9" Text="{Binding Card.TempNote}" Visibility="{Binding Card.HasTempNote, Converter={StaticResource HnqaB2V}}" />
+                              </StackPanel>
+                            </Border>
+                          </WrapPanel>
+                          <ItemsControl ItemTemplate="{StaticResource DiskChipTemplate}" Focusable="False" ItemsSource="{Binding Card.Chips}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                          </ItemsControl>
+                          <StackPanel Margin="0,8,0,0" Visibility="{Binding Card.HasSegments, Converter={StaticResource HnqaB2V}}">
+                            <TextBlock Text="PHÂN VÙNG" FontSize="11.5" FontWeight="Bold" Margin="0,0,0,6" Foreground="{DynamicResource TextDisabledBrush}" />
+                            <ItemsControl ItemTemplate="{StaticResource DiskSegmentLabelTemplate}" Focusable="False" ItemsSource="{Binding Card.Segments}">
+                              <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                  <c:WeightedRow MinItem="64" />
+                                </ItemsPanelTemplate>
+                              </ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="{x:Type ContentPresenter}">
+                                  <Setter Property="c:WeightedRow.Weight" Value="{Binding Weight}" />
+                                </Style>
+                              </ItemsControl.ItemContainerStyle>
+                            </ItemsControl>
+                            <Grid Margin="0,2,0,0">
+                              <Border Name="DiskBarMask" CornerRadius="8" Background="#FFFFFFFF" />
+                              <ItemsControl ItemTemplate="{StaticResource DiskSegmentBarTemplate}" Focusable="False" ItemsSource="{Binding Card.Segments}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <c:WeightedRow MinItem="64" />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                  <Style TargetType="{x:Type ContentPresenter}">
+                                    <Setter Property="c:WeightedRow.Weight" Value="{Binding Weight}" />
+                                  </Style>
+                                </ItemsControl.ItemContainerStyle>
+                              </ItemsControl>
+                              <UIElement.OpacityMask>
+                                <VisualBrush Visual="{Binding ElementName=DiskBarMask}" />
+                              </UIElement.OpacityMask>
+                            </Grid>
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Card}" CornerRadius="8" Padding="16,14,16,6">
+                      <c:ResponsiveColumns Threshold="620" Gap="16">
+                        <ItemsControl ItemTemplate="{StaticResource SpecRowTemplate}" ItemsSource="{Binding LeftSpecs}" />
+                        <ItemsControl ItemTemplate="{StaticResource SpecRowTemplate}" ItemsSource="{Binding RightSpecs}" />
+                      </c:ResponsiveColumns>
+                    </Border>
+                  </StackPanel>
+                  <Border Style="{StaticResource Card}" CornerRadius="8" Padding="18,14,18,14" Margin="0,0,0,0" Visibility="{Binding ShowBench, Converter={StaticResource HnqaB2V}}">
+                    <StackPanel>
+                      <TextBlock Text="⚡  Đo tốc độ ổ cứng" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                      <TextBlock Text="Đo nhanh cho biết tốc độ chép file lớn (phim, file cài đặt). Đo chi tiết thêm tốc độ với nhiều file nhỏ - giống lúc mở ứng dụng, khởi động Windows. Số đo thật trên máy này; file tạm tự xóa." FontSize="12" TextWrapping="Wrap" Margin="0,3,0,12" Foreground="{DynamicResource TextMutedBrush}" />
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="250" />
+                          <ColumnDefinition Width="20" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="14,12,14,12">
+                          <StackPanel>
+                            <TextBlock Text="Đo nhanh: đọc / ghi file lớn" Style="{StaticResource CardTitle}" Margin="0,0,0,2" />
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextDisabledBrush}" Margin="0,0,0,10">
+                              <Run Text="SEQ1M Q8T1 · Direct I/O · " />
+                              <Run Text="{Binding SelectedFileSizeMB, Mode=OneWay, Converter={StaticResource BenchText}}" />
+                            </TextBlock>
+                            <Grid Margin="0,0,0,10">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                              </Grid.ColumnDefinitions>
+                              <ComboBox Grid.Column="0" Style="{StaticResource BenchComboBox}" ToolTip="Dung lượng file test" ItemsSource="{x:Static m:DiskViewModel.FileSizeChoicesMB}" SelectedItem="{Binding SelectedFileSizeMB, Mode=TwoWay}" IsEnabled="{Binding IsNotBenchmarking}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource BenchText}}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox Grid.Column="2" Style="{StaticResource BenchComboBox}" ToolTip="Phân vùng đặt file test" ItemsSource="{Binding AvailableDrives}" SelectedItem="{Binding SelectedDriveLetter, Mode=TwoWay}" IsEnabled="{Binding IsNotBenchmarking}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource BenchText}}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ComboBox>
+                            </Grid>
+                            <Border Style="{StaticResource CdiValueBox}" Padding="12,8,12,6">
+                              <StackPanel>
+                                <TextBlock Text="READ" Style="{StaticResource BenchCaption}" />
+                                <StackPanel Orientation="Horizontal">
+                                  <TextBlock Style="{StaticResource BenchNumber}" Foreground="{DynamicResource BenchReadBrush}" Text="{Binding BenchReadSpeed}" />
+                                  <TextBlock Text="MB/s" Style="{StaticResource BenchUnit}" />
+                                </StackPanel>
+                              </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CdiValueBox}" Padding="12,8,12,6" Margin="0,10,0,0">
+                              <StackPanel>
+                                <TextBlock Text="WRITE" Style="{StaticResource BenchCaption}" />
+                                <StackPanel Orientation="Horizontal">
+                                  <TextBlock Style="{StaticResource BenchNumber}" Foreground="{DynamicResource BenchWriteBrush}" Text="{Binding BenchWriteSpeed}" />
+                                  <TextBlock Text="MB/s" Style="{StaticResource BenchUnit}" />
+                                </StackPanel>
+                              </StackPanel>
+                            </Border>
+                            <Grid Margin="0,14,0,0">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                              </Grid.ColumnDefinitions>
+                              <Button Name="BtnRunAll" Grid.Column="0" Content="All" Style="{StaticResource BenchBtnAll}" ToolTip="Đo cả Ghi lẫn Đọc tuần tự (file test tự xóa sau khi đo)." IsEnabled="{Binding IsNotBenchmarking}" Click="BtnRunAll_Click" />
+                              <Button Name="BtnRunRead" Grid.Column="2" Content="Read" Style="{StaticResource BenchBtnRead}" ToolTip="Chỉ đo tốc độ Đọc tuần tự (vẫn phải ghi dữ liệu nền vào file test trước, không tính vào kết quả)." IsEnabled="{Binding IsNotBenchmarking}" Click="BtnRunRead_Click" />
+                              <Button Name="BtnRunWrite" Grid.Column="4" Content="Write" Style="{StaticResource BenchBtnWrite}" ToolTip="Chỉ đo tốc độ Ghi tuần tự." IsEnabled="{Binding IsNotBenchmarking}" Click="BtnRunWrite_Click" />
+                            </Grid>
+                            <TextBlock FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding BenchStatusMessage}">
+                              <FrameworkElement.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                  <Style.Triggers>
+                                    <DataTrigger Value="False" Binding="{Binding HasBenchStatus}">
+                                      <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </FrameworkElement.Style>
+                            </TextBlock>
+                          </StackPanel>
+                        </Border>
+                        <v:DiskSuitePanel Grid.Column="2" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource Card}" CornerRadius="8" Padding="0" Margin="0,16,0,0" ClipToBounds="True" Visibility="{Binding ShowInfo, Converter={StaticResource HnqaB2V}}">
+                    <StackPanel>
+                      <StackPanel Orientation="Horizontal" Margin="18,14,18,8">
+                        <TextBlock Text="S.M.A.R.T" Style="{StaticResource CardTitle}" Margin="0" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource Pill}" Background="{DynamicResource NaBgBrush}" Padding="7,0" Margin="10,0,0,0">
+                          <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Attributes.Count}" />
+                        </Border>
+                      </StackPanel>
+                      <DataGrid Name="SmartGrid" Margin="14,0,14,14" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource CdiBorderBrush}" Background="{DynamicResource CdiFillBrush}" RowBackground="{DynamicResource CdiFillBrush}" AlternatingRowBackground="{DynamicResource CdiAltBrush}" Foreground="{DynamicResource CdiTextBrush}" GridLinesVisibility="All" HorizontalGridLinesBrush="{DynamicResource CdiGridBrush}" VerticalGridLinesBrush="{DynamicResource CdiGridBrush}" ColumnHeaderStyle="{StaticResource SmartHeader}" CellStyle="{StaticResource SmartCellBox}" RowStyle="{StaticResource SmartRow}" AlternationCount="2" EnableRowVirtualization="False" CanUserSortColumns="False" CanUserReorderColumns="False" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding Attributes}" PreviewMouseWheel="SmartGrid_PreviewMouseWheel">
+                        <FrameworkElement.Style>
+                          <Style BasedOn="{StaticResource {x:Type DataGrid}}" TargetType="{x:Type DataGrid}">
+                            <Style.Triggers>
+                              <DataTrigger Value="False" Binding="{Binding HasAttributes}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </FrameworkElement.Style>
+                        <DataGrid.Columns>
+                          <DataGridTextColumn Header="ID (HEX)" Width="84" ElementStyle="{StaticResource SmartIdCell}" HeaderStyle="{StaticResource SmartHeaderCenter}" Binding="{Binding Id, Mode=OneWay}" />
+                          <DataGridTextColumn Header="TÊN THUỘC TÍNH" Width="2.4*" MinWidth="200" ElementStyle="{StaticResource SmartCell}" Binding="{Binding Name, Mode=OneWay}" />
+                          <DataGridTextColumn x:Name="ColCurrent" Header="HIỆN TẠI" Width="80" Visibility="Collapsed" ElementStyle="{StaticResource SmartNumCell}" HeaderStyle="{StaticResource SmartHeaderCenter}" Binding="{Binding CurrentText, Mode=OneWay}" />
+                          <DataGridTextColumn x:Name="ColWorst" Header="XẤU NHẤT" Width="84" Visibility="Collapsed" ElementStyle="{StaticResource SmartNumCell}" HeaderStyle="{StaticResource SmartHeaderCenter}" Binding="{Binding WorstText, Mode=OneWay}" />
+                          <DataGridTextColumn x:Name="ColThreshold" Header="NGƯỠNG" Width="76" Visibility="Collapsed" ElementStyle="{StaticResource SmartNumCell}" HeaderStyle="{StaticResource SmartHeaderCenter}" Binding="{Binding ThresholdText, Mode=OneWay}" />
+                          <DataGridTextColumn Header="RAW (HEX)" Width="150" ElementStyle="{StaticResource SmartRawCell}" Binding="{Binding RawText, Mode=OneWay}" />
+                          <DataGridTextColumn Header="GIÁ TRỊ ĐỌC ĐƯỢC" Width="*" MinWidth="140" ElementStyle="{StaticResource SmartValueCell}" Binding="{Binding ValueText, Mode=OneWay}" />
+                          <DataGridTemplateColumn Header="" Width="34" CanUserResize="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                              <DataTemplate>
+                                <c:HelpDot Visibility="{Binding HasHelp, Converter={StaticResource SpecB2V}}" />
+                              </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                          </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                      </DataGrid>
+                      <TextBlock Margin="18,2,18,16" TextWrapping="Wrap" FontStyle="Italic" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding SmartNote}">
+                        <FrameworkElement.Style>
+                          <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                              <DataTrigger Value="False" Binding="{Binding HasAttributes}">
+                                <Setter Property="Visibility" Value="Visible" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </FrameworkElement.Style>
+                      </TextBlock>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </ScrollViewer>
+      </Grid>
+    </DockPanel>
+    <Grid Name="RamOverlay" ZIndex="150" Visibility="Collapsed" Background="#99000000" MouseLeftButtonDown="RamOverlay_BackdropDown">
+      <Border Name="RamPopupCard" Width="760" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" MouseLeftButtonDown="RamPopupCard_Down">
+        <UIElement.Effect>
+          <DropShadowEffect BlurRadius="32" ShadowDepth="6" Opacity="0.45" Color="#000000" />
+        </UIElement.Effect>
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Border Grid.Row="0" Padding="22,18,16,14" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource LineBrush}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Border Width="46" Height="46" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                <Image Width="28" Height="28" Source="{Binding Source=ram, Converter={StaticResource Icon}}" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center">
+                <TextBlock Name="RamPopTitle" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Name="RamPopSub" Margin="0,2,0,0" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Style="{StaticResource NoticeCloseBox}" Margin="6,0,0,0" ToolTip="Đóng (Esc)" MouseLeftButtonUp="RamPopClose_Click">
+                  <TextBlock Text="✕" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                </Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <ScrollViewer Grid.Row="1" MaxHeight="104" Margin="22,14,22,0" VerticalAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <WrapPanel Name="RamPopTabs" Orientation="Horizontal" />
+          </ScrollViewer>
+          <ScrollViewer Name="RamPopBodyScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="22,16,22,10">
+              <UniformGrid Name="RamPopTiles" Columns="4" Margin="0,0,-8,10" />
+              <StackPanel Name="RamPopRows" />
+            </StackPanel>
+          </ScrollViewer>
+          <TextBlock Grid.Row="3" Margin="22,6,22,12" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Text="Bấm tên thanh RAM ở trên để chuyển   ·   Esc hoặc bấm ra ngoài để đóng" />
+        </Grid>
+      </Border>
+    </Grid>
+    <Grid Name="UpdateLockOverlay" Background="#E6000000" ZIndex="200" Visibility="Collapsed">
+      <Border MaxWidth="860" MaxHeight="760" Margin="32" Padding="32,26" CornerRadius="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource ErrBrush}" BorderThickness="1">
+        <UIElement.Effect>
+          <DropShadowEffect BlurRadius="28" ShadowDepth="4" Opacity="0.35" Color="#000000" />
+        </UIElement.Effect>
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock Name="TxtLockTitle" FontSize="23" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" />
+          <TextBlock Name="TxtLockSub" Grid.Row="1" Margin="0,8,0,0" FontSize="14.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+          <Border Grid.Row="2" Margin="0,16,0,0" Padding="18,14" CornerRadius="8" MinHeight="120" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <TextBlock Name="TxtLockNotes" FontSize="14.5" LineHeight="23" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" />
+            </ScrollViewer>
+          </Border>
+          <ProgressBar Name="LockBar" Grid.Row="3" Style="{StaticResource DiskBar}" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,18,0,0" Visibility="Collapsed" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Name="TxtLockStatus" Grid.Row="4" Margin="0,8,0,0" FontSize="13.5" TextWrapping="Wrap" Foreground="{DynamicResource AccentDarkBrush}" />
+          <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Name="BtnLockExit" Padding="24,9" FontSize="14" Margin="0,0,12,0" Click="BtnLockExit_Click" />
+            <Button Name="BtnLockUpdate" Padding="30,9" FontSize="14" Style="{StaticResource PrimaryButton}" Click="BtnLockUpdate_Click" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+    <Grid Name="LoadingOverlay" Background="#B3000000" ZIndex="100" Visibility="Visible">
+      <Border Width="520" MaxWidth="600" Padding="28,24" CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+        <UIElement.Effect>
+          <DropShadowEffect BlurRadius="28" ShadowDepth="4" Opacity="0.35" Color="#000000" />
+        </UIElement.Effect>
+        <StackPanel>
+          <DockPanel Margin="0,0,0,4">
+            <Image Name="LoadLogo" DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Name="TxtLoadTitle" Text="CA05 - Mở Rộng" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" />
+              <TextBlock Name="TxtLoadVer" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+          </DockPanel>
+          <TextBlock Name="TxtLoadSub" Text="Đang chuẩn bị dữ liệu phần cứng" Margin="0,2,0,18" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" />
+          <ProgressBar Name="LoadBar" Style="{StaticResource DiskBar}" Height="6" Minimum="0" Maximum="100" Value="0" Foreground="{DynamicResource AccentBrush}" />
+          <DockPanel Margin="0,10,0,0" LastChildFill="True">
+            <TextBlock Name="TxtLoadPct" DockPanel.Dock="Right" Text="0 %" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" Foreground="{DynamicResource AccentDarkBrush}" Margin="12,0,0,0" />
+            <TextBlock Name="TxtLoadStep" Text="Đang khởi tạo driver phần cứng..." TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

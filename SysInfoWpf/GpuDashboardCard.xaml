@@ -1,0 +1,747 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SysInfoWpf.GpuDashboardCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SysInfoWpf" xmlns:svc="clr-namespace:SysInfoWpf.Services" xmlns:c="clr-namespace:SysInfoWpf.Controls" FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource TextBrush}" TextOptions.TextRenderingMode="ClearType" SnapsToDevicePixels="True" UseLayoutRounding="True">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <local:GpuBadgeConverter x:Key="Badge" />
+      <local:GpuSpecConverter x:Key="Spec" />
+      <BooleanToVisibilityConverter x:Key="B2V" />
+      <local:GpuHelpDotConverter x:Key="DotConv" />
+      <local:GpuLabelConverter x:Key="LabelConv" />
+      <local:GpuTextConverter x:Key="TextConv" />
+      <local:GpuBoolLabelConverter x:Key="BoolLabelConv" />
+      <Style x:Key="HudTile" TargetType="{x:Type Border}" BasedOn="{StaticResource Chip}">
+        <Setter Property="Border.CornerRadius" Value="10" />
+      </Style>
+      <Style x:Key="Panel" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="10" />
+        <Setter Property="Border.Padding" Value="14,12" />
+      </Style>
+      <Style x:Key="SpecRow" TargetType="{x:Type ContentControl}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ContentControl}">
+              <Border Name="Bd" Background="#00FFFFFF" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" CornerRadius="6" Padding="8,8,8,8">
+                <Grid Background="#00FFFFFF">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" MinWidth="120" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" FontSize="12" TextWrapping="Wrap" Margin="0,1,12,0" VerticalAlignment="Top" Foreground="{DynamicResource TextMutedBrush}" Text="{TemplateBinding FrameworkElement.Tag}" />
+                  <TextBlock Name="Val" Grid.Column="1" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Top" Text="{Binding Content, ConverterParameter=value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Badge}}">
+                    <FrameworkElement.Style>
+                      <Style TargetType="{x:Type TextBlock}">
+                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                        <Style.Triggers>
+                          <DataTrigger Value="guess">
+                            <DataTrigger.Binding>
+                              <MultiBinding ConverterParameter="tag" Converter="{StaticResource DotConv}">
+                                <Binding Path="(local:GpuHelp.Key)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="Content" RelativeSource="{RelativeSource TemplatedParent}" />
+                              </MultiBinding>
+                            </DataTrigger.Binding>
+                            <Setter Property="Foreground" Value="{DynamicResource EstBrush}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </FrameworkElement.Style>
+                  </TextBlock>
+                  <c:HelpDot x:Name="Dot" Grid.Column="2" VerticalAlignment="Top" Margin="8,0,0,0" Opacity="0">
+                    <UIElement.Visibility>
+                      <MultiBinding ConverterParameter="vis" Converter="{StaticResource DotConv}">
+                        <Binding Path="(local:GpuHelp.Key)" RelativeSource="{RelativeSource TemplatedParent}" />
+                        <Binding Path="Content" RelativeSource="{RelativeSource TemplatedParent}" />
+                      </MultiBinding>
+                    </UIElement.Visibility>
+                    <FrameworkElement.Tag>
+                      <MultiBinding ConverterParameter="tag" Converter="{StaticResource DotConv}">
+                        <Binding Path="(local:GpuHelp.Key)" RelativeSource="{RelativeSource TemplatedParent}" />
+                        <Binding Path="Content" RelativeSource="{RelativeSource TemplatedParent}" />
+                      </MultiBinding>
+                    </FrameworkElement.Tag>
+                  </c:HelpDot>
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource HoverBrush}" Property="Border.Background" />
+                  <Setter TargetName="Dot" Property="UIElement.Opacity" Value="1" />
+                </Trigger>
+                <DataTrigger Value="True" Binding="{Binding Content, ConverterParameter=fallback, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Badge}}">
+                  <Setter TargetName="Val" Value="{DynamicResource TextDisabledBrush}" Property="TextBlock.Foreground" />
+                  <Setter TargetName="Val" Property="TextBlock.FontWeight" Value="Normal" />
+                  <Setter TargetName="Val" Property="TextBlock.FontStyle" Value="Italic" />
+                </DataTrigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="BlockTitle" TargetType="{x:Type ContentControl}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ContentControl}">
+              <Grid Background="#00FFFFFF">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="3" CornerRadius="2" Margin="0,2,10,2" Background="{DynamicResource AccentBrush}" />
+                <TextBlock Grid.Column="1" Text="{TemplateBinding FrameworkElement.Tag}" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource HeaderTextBrush}" Text="{TemplateBinding ContentControl.Content}" />
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="KpiValue" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource ChipValue}">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding Tag, RelativeSource={RelativeSource Self}}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="{x:Static svc:DgpuPowerState.SleepLabel}" Binding="{Binding Text, RelativeSource={RelativeSource Self}}">
+            <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontStyle" Value="Normal" />
+            <Setter Property="FontFamily" Value="{StaticResource TipFont}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="TempValue" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource KpiValue}">
+        <Setter Property="FontSize" Value="28" />
+        <Style.Triggers>
+          <DataTrigger Value="Cool" Binding="{Binding TemperatureLevel}">
+            <Setter Property="Foreground" Value="{DynamicResource TempCoolBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="Warm" Binding="{Binding TemperatureLevel}">
+            <Setter Property="Foreground" Value="{DynamicResource TempWarnBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="Hot" Binding="{Binding TemperatureLevel}">
+            <Setter Property="Foreground" Value="{DynamicResource TempHotBrush}" />
+          </DataTrigger>
+          <DataTrigger Value="True" Binding="{Binding Tag, RelativeSource={RelativeSource Self}}">
+            <Setter Property="FontSize" Value="14" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="SectionTitle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CardTitle}">
+        <Setter Property="Margin" Value="2,0,0,8" />
+      </Style>
+      <Style x:Key="TileLabel" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource ChipLabel}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <StackPanel>
+    <Border Style="{StaticResource Panel}" Padding="16,14" Margin="0,0,0,12">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Width="60" Height="60" CornerRadius="8" Margin="0,0,16,0" VerticalAlignment="Top" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+          <TextBlock FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding TabIcon}" />
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock FontSize="21" FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}">
+            <TextBlock.Text>
+              <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.name">
+                <Binding Path="FullName" />
+                <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+          <WrapPanel Margin="0,8,0,0">
+            <Border Name="RoleBadge" Padding="9,1" Margin="0,0,8,4" CornerRadius="9">
+              <FrameworkElement.Style>
+                <Style TargetType="{x:Type Border}">
+                  <Setter Property="BorderThickness" Value="1" />
+                  <Setter Property="BorderBrush" Value="#7DD3FC" />
+                  <Setter Property="Background" Value="#1A38BDF8" />
+                  <Style.Triggers>
+                    <DataTrigger Value="True" Binding="{Binding IsDiscrete}">
+                      <Setter Property="BorderBrush" Value="#A855F7" />
+                      <Setter Property="Background" Value="#26F59E0B" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+              <TextBlock Name="RoleBadgeLabel" FontFamily="{StaticResource TipFont}" FontSize="11" FontWeight="SemiBold" Text="{Binding RoleBadgeText, StringFormat=[ {0} ]}">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="Foreground" Value="{DynamicResource FanBrush}" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsDiscrete}">
+                        <Setter Property="Foreground" Value="{DynamicResource DgpuBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </TextBlock>
+            </Border>
+            <Border Name="PowerBadge" Padding="9,1" Margin="0,0,8,4" CornerRadius="9">
+              <FrameworkElement.Style>
+                <Style TargetType="{x:Type Border}">
+                  <Setter Property="BorderThickness" Value="1" />
+                  <Setter Property="BorderBrush" Value="#4D22C55E" />
+                  <Setter Property="Background" Value="#1A22C55E" />
+                  <Style.Triggers>
+                    <DataTrigger Value="True" Binding="{Binding IsSleeping}">
+                      <Setter Property="BorderBrush" Value="#66EAB308" />
+                      <Setter Property="Background" Value="#1AEAB308" />
+                    </DataTrigger>
+                    <DataTrigger Value="True" Binding="{Binding IsDriverMissing}">
+                      <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" />
+                      <Setter Property="Background" Value="{DynamicResource WarnBgBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+              <TextBlock Name="PowerBadgeLabel" FontFamily="{StaticResource TipFont}" FontSize="11" FontWeight="SemiBold" Text="{Binding PowerStatusText}">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="Foreground" Value="{DynamicResource OkBrush}" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsSleeping}">
+                        <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                      </DataTrigger>
+                      <DataTrigger Value="True" Binding="{Binding IsDriverMissing}">
+                        <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </TextBlock>
+            </Border>
+            <Border local:GpuHelp.Key="codename" BorderThickness="1" Padding="9,1" Margin="0,0,8,4" Background="{DynamicResource SectionBgBrush}" BorderBrush="{DynamicResource LineStrongBrush}">
+              <FrameworkElement.Style>
+                <Style BasedOn="{StaticResource Pill}" TargetType="{x:Type Border}">
+                  <Style.Triggers>
+                    <DataTrigger Value="" Binding="{Binding Gpu.Codename}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+              <TextBlock FontSize="11" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextBrush}" ToolTip="Thông số lấy từ cơ sở dữ liệu web, có thể không đúng thực tế của máy này" Text="{Binding Gpu.Codename, StringFormat=Chip {0} · phỏng đoán}" />
+            </Border>
+            <Border local:GpuHelp.Key="type" Style="{StaticResource Pill}" Visibility="Collapsed" Background="{DynamicResource AccentSoftBrush}" Padding="9,1" Margin="0,0,8,4">
+              <TextBlock FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}">
+                <TextBlock.Text>
+                  <MultiBinding Converter="{StaticResource BoolLabelConv}" ConverterParameter="type.dgpu|type.igpu">
+                    <Binding Path="Gpu.IsDedicatedGpu" />
+                    <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                  </MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
+            </Border>
+            <c:HelpDot Margin="-4,0,10,4" local:GpuHelp.Key="type" Visibility="Collapsed" />
+            <Border local:GpuHelp.Key="pstate" Style="{StaticResource Pill}" Visibility="Collapsed" Background="{DynamicResource OkBgBrush}" Padding="9,1" Margin="0,0,8,4">
+              <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}">
+                <TextBlock.Text>
+                  <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.notreported|fmt.state">
+                    <Binding Path="PowerStateText" />
+                    <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                  </MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
+            </Border>
+            <Border local:GpuHelp.Key="suspended" Style="{StaticResource Pill}" Background="{DynamicResource WarnBgBrush}" Padding="9,1" Margin="0,0,8,4" Visibility="{Binding IsTelemetrySuspended, Converter={StaticResource B2V}}">
+              <TextBlock FontFamily="{StaticResource TipFont}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=susp.text}" />
+            </Border>
+            <Border local:GpuHelp.Key="tier" Padding="9,1" Margin="0,0,8,4" Visibility="Collapsed">
+              <FrameworkElement.Style>
+                <Style BasedOn="{StaticResource Pill}" TargetType="{x:Type Border}">
+                  <Setter Property="Background" Value="{DynamicResource SectionBgBrush}" />
+                  <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+                  <Setter Property="BorderThickness" Value="1" />
+                  <Style.Triggers>
+                    <DataTrigger Value="" Binding="{Binding SpecTierLabel}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Value="True" Binding="{Binding IsReferenceNominal}">
+                      <Setter Property="Background" Value="{DynamicResource EstBgBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource EstBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </FrameworkElement.Style>
+              <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding SpecTierLabel}">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsReferenceNominal}">
+                        <Setter Property="Foreground" Value="{DynamicResource EstBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </TextBlock>
+            </Border>
+            <Border local:GpuHelp.Key="isvbadge" Style="{StaticResource Pill}" Background="{DynamicResource OkBgBrush}" Padding="9,1" Margin="0,0,0,4" Visibility="{Binding Gpu.IsWorkstationGpu, Converter={StaticResource B2V}}">
+              <TextBlock FontFamily="{StaticResource TipFont}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=ws.badge}" />
+            </Border>
+          </WrapPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+            <TextBlock Style="{StaticResource ChipSub}" VerticalAlignment="Center">
+              <TextBlock.Text>
+                <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.vendor|fmt.vendor">
+                  <Binding Path="VendorText" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
+            <TextBlock Style="{StaticResource ChipSub}" VerticalAlignment="Center" Margin="18,0,0,0">
+              <TextBlock.Text>
+                <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.pciunread|fmt.pci">
+                  <Binding Path="PciIdText" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
+          </StackPanel>
+        </StackPanel>
+        <Border local:GpuHelp.Key="source" Grid.Column="2" VerticalAlignment="Top" Margin="12,0,0,0" CornerRadius="10" Padding="8,2" Background="{DynamicResource SectionBgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+          <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=src.badge}" />
+        </Border>
+      </Grid>
+    </Border>
+    <Border local:GpuHelp.Key="drvmissing" Margin="0,0,0,12" Padding="14,10" CornerRadius="10" BorderThickness="1" Background="{DynamicResource WarnBgBrush}" BorderBrush="{DynamicResource WarnBrush}" Visibility="{Binding IsDriverMissing, Converter={StaticResource B2V}}">
+      <StackPanel>
+        <TextBlock FontFamily="{StaticResource TipFont}" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap" LineHeight="20" LineStackingStrategy="BlockLineHeight" Foreground="{DynamicResource WarnBrush}" Text="{Binding DriverMissingLabel}" />
+        <TextBlock Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap" LineHeight="18" LineStackingStrategy="BlockLineHeight" Foreground="{DynamicResource TextBrush}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=drv.missing.sub}" />
+      </StackPanel>
+    </Border>
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=sec.live}" />
+    <UniformGrid Columns="4" Margin="0,0,-10,12">
+      <Border local:GpuHelp.Key="load" Style="{StaticResource HudTile}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource TileLabel}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=hud.load}" />
+          <TextBlock Style="{StaticResource KpiValue}" Margin="0,6,0,0" Tag="{Binding LoadText, Converter={StaticResource Badge}, ConverterParameter=fallback|Chưa có số đo}">
+            <TextBlock.Text>
+              <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.noreading">
+                <Binding Path="LoadText" />
+                <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+          <ProgressBar Style="{StaticResource MiniBar}" Height="6" Margin="0,8,0,6" Foreground="{DynamicResource LoadBrush}" Value="{Binding LoadPercent, Mode=OneWay}" />
+          <TextBlock Style="{StaticResource ChipSub}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=hud.loadsub}" />
+        </StackPanel>
+      </Border>
+      <Border local:GpuHelp.Key="vramuse" Style="{StaticResource HudTile}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource TileLabel}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=hud.vram}" />
+          <TextBlock Style="{StaticResource KpiValue}" FontSize="18" Margin="0,10,0,0" Tag="{Binding VramText, Converter={StaticResource Badge}, ConverterParameter=fallback|Đang đọc dung lượng VRAM}">
+            <TextBlock.Text>
+              <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.undetermined">
+                <Binding Path="VramText" />
+                <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+          <ProgressBar Style="{StaticResource MiniBar}" Height="6" Margin="0,8,0,6" Foreground="{DynamicResource MemBrush}" Value="{Binding VramUsagePercent, Mode=OneWay}" />
+          <TextBlock Style="{StaticResource ChipSub}" TextWrapping="Wrap" TextTrimming="None" Text="{Binding VramSubText}" />
+        </StackPanel>
+      </Border>
+      <Border local:GpuHelp.Key="temp" Style="{StaticResource HudTile}">
+        <StackPanel>
+          <DockPanel LastChildFill="True">
+            <c:HelpDot DockPanel.Dock="Right" Margin="6,0,0,0" />
+            <TextBlock Style="{StaticResource TileLabel}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=hud.temp}" />
+          </DockPanel>
+          <TextBlock Style="{StaticResource TempValue}" Margin="0,2,0,0" Tag="{Binding TemperatureText, Converter={StaticResource Badge}, ConverterParameter=fallback|Đang đồng bộ cảm biến}">
+            <TextBlock.Text>
+              <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.syncing">
+                <Binding Path="TemperatureText" />
+                <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+          <TextBlock Style="{StaticResource ChipSub}" Margin="0,14,0,0" TextWrapping="Wrap" TextTrimming="None" Text="{Binding TemperatureSubText}" />
+        </StackPanel>
+      </Border>
+      <Border local:GpuHelp.Key="clock" Style="{StaticResource HudTile}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource TileLabel}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=hud.clock}" />
+          <TextBlock Style="{StaticResource KpiValue}" FontSize="17" Margin="0,7,0,0" Tag="{Binding GraphicsClockText, Converter={StaticResource Badge}, ConverterParameter=fallback|Dynamic Boost}">
+            <TextBlock.Text>
+              <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.boost">
+                <Binding Path="GraphicsClockText" />
+                <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+          <TextBlock Style="{StaticResource ChipSub}" Margin="0,4,0,0" TextWrapping="Wrap" TextTrimming="None" Text="{Binding ClockSubText}" />
+          <Border Height="1" Margin="0,8,0,6" Background="{DynamicResource LineBrush}" />
+          <TextBlock FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}">
+            <TextBlock.Text>
+              <MultiBinding Converter="{StaticResource TextConv}" ConverterParameter="fb.syncingshort|fmt.power">
+                <Binding Path="PowerText" />
+                <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+        </StackPanel>
+      </Border>
+    </UniformGrid>
+    <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=sec.details}" />
+    <Grid Margin="0,0,0,10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="10" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Button Name="BtnGoogle" Grid.Column="0" Style="{StaticResource GoogleLookupButton}" ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="30000" Content="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=btn.google}" ToolTip="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=btn.google.tip}" Click="BtnGoogle_Click" />
+      <Button Name="BtnGpuAiBench" Grid.Column="2" Style="{StaticResource PrimaryButton}" Padding="14,7" Content="⚡ Kiểm tra &amp; Đo tốc độ AI của GPU" ToolTip="Đo thông lượng AI thực tế trên card đồ họa này (INT8 TOPS, FP16 TFLOPS, FP32, Băng thông Tensor VRAM &amp; kiểm tra DirectML)" ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="30000" Click="BtnGpuAi_Click" />
+    </Grid>
+    <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+      <StackPanel>
+        <ContentControl local:GpuHelp.Key="block.compute" Style="{StaticResource BlockTitle}" Tag="🧬" Content="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=blk.compute}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0">
+            <ContentControl local:GpuHelp.Key="arch" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.arch}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="ArchDie">
+                  <Binding Path="Gpu.Architecture" />
+                  <Binding Path="Gpu.ArchitectureSource" />
+                  <Binding Path="Gpu.ChipDie" />
+                  <Binding Path="Gpu.ProcessNodeText" />
+                  <Binding Path="Gpu.ProcessNm" />
+                  <Binding Path="Gpu.ProcessNmSource" />
+                  <Binding Path="Gpu.IsReferenceNominal" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="shaders" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.shaders}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Shaders">
+                  <Binding Path="Gpu.ShadersCount" />
+                  <Binding Path="Gpu.ShaderUnitName" />
+                  <Binding Path="Gpu.ShadersCountSource" />
+                  <Binding Path="Gpu.CudaCoresCount" />
+                  <Binding Path="Gpu.CudaCoresCountSource" />
+                  <Binding Path="Gpu.VendorId" />
+                  <Binding Path="Gpu.ShaderUnitLabel" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="tensor" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.tensor}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="TensorFull">
+                  <Binding Path="Gpu.TensorCoresCount" />
+                  <Binding Path="Gpu.TensorCoresCountSource" />
+                  <Binding Path="Gpu.TensorCoreGen" />
+                  <Binding Path="Gpu.VendorId" />
+                  <Binding Path="Gpu.IsReferenceNominal" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="raytracing" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.raytracing}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="RtFull">
+                  <Binding Path="Gpu.RayTracingCoresCount" />
+                  <Binding Path="Gpu.RayTracingCoresCountSource" />
+                  <Binding Path="Gpu.RtCoreGen" />
+                  <Binding Path="Gpu.VendorId" />
+                  <Binding Path="Gpu.IsReferenceNominal" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <ContentControl local:GpuHelp.Key="tmurop" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.tmurop}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="TmuRop">
+                  <Binding Path="Gpu.TmusCount" />
+                  <Binding Path="Gpu.TmusCountSource" />
+                  <Binding Path="Gpu.RopsCount" />
+                  <Binding Path="Gpu.RopsCountSource" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="clocks" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.clocks}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Clocks">
+                  <Binding Path="Gpu.BaseClockMhz" />
+                  <Binding Path="Gpu.BaseClockMhzSource" />
+                  <Binding Path="Gpu.BoostClockMhz" />
+                  <Binding Path="Gpu.BoostClockMhzSource" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="fp32" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.fp32}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Fp32">
+                  <Binding Path="Gpu.Fp32Tflops" />
+                  <Binding Path="Gpu.Fp32TflopsSource" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="transistors" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.transistors}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Transistors">
+                  <Binding Path="Gpu.TransistorsMillion" />
+                  <Binding Path="Gpu.TransistorsMillionSource" />
+                  <Binding Path="Gpu.IsDedicatedGpu" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+      <StackPanel>
+        <ContentControl local:GpuHelp.Key="block.memory" Style="{StaticResource BlockTitle}" Tag="🗄️" Content="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=blk.memory}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0">
+            <ContentControl local:GpuHelp.Key="memtype" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.memtype}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="VramTypeCap">
+                  <Binding Path="Gpu.MemoryType" />
+                  <Binding Path="Gpu.MemoryTypeSource" />
+                  <Binding Path="Gpu.IsDedicatedGpu" />
+                  <Binding Path="Gpu.DedicatedMemoryTotalBytes" />
+                  <Binding Path="Gpu.SharedMemoryTotalBytes" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="membw" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.membw}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="BusBw">
+                  <Binding Path="Gpu.BusWidthBits" />
+                  <Binding Path="Gpu.BusWidthBitsSource" />
+                  <Binding Path="Gpu.BandwidthGbps" />
+                  <Binding Path="Gpu.BandwidthGbpsSource" />
+                  <Binding Path="Gpu.IsDedicatedGpu" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="ecc" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.ecc}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Text:Non-ECC">
+                  <Binding Path="Gpu.HasEccSupport" />
+                  <Binding Path="Gpu.HasEccSupportSource" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <ContentControl local:GpuHelp.Key="vramcap" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.vramcap}" Content="{Binding VramSummaryText}" />
+            <ContentControl local:GpuHelp.Key="tgp" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.tgp}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Tgp">
+                  <Binding Path="Gpu.TgpRange" />
+                  <Binding Path="Gpu.TgpRangeSource" />
+                  <Binding Path="Gpu.TdpWatts" />
+                  <Binding Path="Gpu.TdpWattsSource" />
+                  <Binding Path="Gpu.IsDedicatedGpu" />
+                  <Binding Path="Gpu.PowerManagementLimitWatts" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="bus" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.bus}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="PcieFull">
+                  <Binding Path="Gpu.PcieInterface" />
+                  <Binding Path="Gpu.PcieInterfaceSource" />
+                  <Binding Path="Gpu.PcieLinkCurrent" />
+                  <Binding Path="Gpu.PcieLinkCurrentSource" />
+                  <Binding Path="Gpu.PcieLinkMax" />
+                  <Binding Path="Gpu.IsDedicatedGpu" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Panel}" Margin="0,0,0,4">
+      <StackPanel>
+        <ContentControl local:GpuHelp.Key="block.ai" Style="{StaticResource BlockTitle}" Tag="⚡" Content="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=blk.ai}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0">
+            <ContentControl local:GpuHelp.Key="ai" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.ai}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="AiTops">
+                  <Binding Path="Gpu.AiPerformanceTops" />
+                  <Binding Path="Gpu.AiPerformanceTopsSource" />
+                  <Binding Path="Gpu.DirectMlAvailable" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="video" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.video}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Media">
+                  <Binding Path="Gpu.VideoEngineName" />
+                  <Binding Path="Gpu.VideoCodecsSupported" />
+                  <Binding Path="Gpu.VideoCodecsSupportedSource" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="display" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.display}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Text:DisplayPort / HDMI theo cổng xuất hình của máy">
+                  <Binding Path="Gpu.DisplayOutputs" />
+                  <Binding Path="Gpu.DisplayOutputsSource" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="aifw" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.aifw}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="AiFw">
+                  <Binding Path="Gpu.AiFrameworks" />
+                  <Binding Path="Gpu.AiFrameworksSource" />
+                  <Binding Path="Gpu.DirectMlAvailable" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <ContentControl local:GpuHelp.Key="directx" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.directx}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Apis">
+                  <Binding Path="Gpu.DirectXApiLevel" />
+                  <Binding Path="Gpu.DirectXApiLevelSource" />
+                  <Binding Path="Gpu.DirectXFeatureLevel" />
+                  <Binding Path="Gpu.DirectXFeatureLevelSource" />
+                  <Binding Path="Gpu.VulkanVersion" />
+                  <Binding Path="Gpu.OpenGlVersion" />
+                  <Binding Path="Gpu.OpenClVersion" />
+                  <Binding Path="Gpu.WddmVersion" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="cuda" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.cuda}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Cuda">
+                  <Binding Path="Gpu.CudaComputeCapability" />
+                  <Binding Path="Gpu.CudaComputeCapabilitySource" />
+                  <Binding Path="Gpu.VendorId" />
+                  <Binding Path="Gpu.Architecture" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="isv" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.isv}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Isv">
+                  <Binding Path="Gpu.IsvCertified" />
+                  <Binding Path="Gpu.IsvCertifiedSource" />
+                  <Binding Path="Gpu.IsWorkstationGpu" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="driver" Style="{StaticResource SpecRow}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.driver}">
+              <ContentControl.Content>
+                <MultiBinding Converter="{StaticResource Spec}" ConverterParameter="Driver">
+                  <Binding Path="Gpu.DriverVersion" />
+                  <Binding Path="Gpu.DriverVersionSource" />
+                  <Binding Path="Gpu.DriverDate" />
+                  <Binding Path="Gpu.DriverProvider" />
+                  <Binding Source="{x:Static local:GpuHelpText.Instance}" Path="Version" Mode="OneWay" />
+                </MultiBinding>
+              </ContentControl.Content>
+            </ContentControl>
+            <ContentControl local:GpuHelp.Key="throttle" Style="{StaticResource SpecRow}" Content="{Binding Gpu.ThrottleText}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.throttle}" />
+            <ContentControl local:GpuHelp.Key="boardvendor" Style="{StaticResource SpecRow}" Content="{Binding BoardPartnerText}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.boardvendor}" />
+            <ContentControl local:GpuHelp.Key="vbios" Style="{StaticResource SpecRow}" Content="{Binding VbiosText}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.vbios}" />
+            <ContentControl local:GpuHelp.Key="vrammaker" Style="{StaticResource SpecRow}" Content="{Binding VramMakerText}" Tag="{Binding Source={x:Static local:GpuHelpText.Instance}, Path=Version, Mode=OneWay, Converter={StaticResource LabelConv}, ConverterParameter=lbl.vrammaker}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <c:GuessBadge Margin="4,10,8,0">
+      <FrameworkElement.Style>
+        <Style BasedOn="{StaticResource {x:Type c:GuessBadge}}" TargetType="{x:Type c:GuessBadge}">
+          <Setter Property="Visibility" Value="Collapsed" />
+          <Style.Triggers>
+            <DataTrigger Value="True" Binding="{Binding HasReferenceGuess}">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </FrameworkElement.Style>
+    </c:GuessBadge>
+    <TextBlock Margin="4,10,8,6" FontSize="11" FontStyle="Italic" TextWrapping="Wrap" Foreground="{DynamicResource EstBrush}" Text="{Binding ReferenceNote}">
+      <FrameworkElement.Style>
+        <Style TargetType="{x:Type TextBlock}">
+          <Style.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </Style.Triggers>
+        </Style>
+      </FrameworkElement.Style>
+    </TextBlock>
+    <Popup Name="DetailPopup" AllowsTransparency="True" StaysOpen="True" Placement="MousePoint" HorizontalOffset="10" VerticalOffset="14" PopupAnimation="Fade">
+      <Grid Name="DetailRoot" Focusable="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" TextElement.FontFamily="{StaticResource TipFont}" UseLayoutRounding="True">
+        <Border Style="{StaticResource HnqaDetailCard}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <ContentControl Grid.Row="0" Focusable="False" IsTabStop="False" ContentTemplate="{StaticResource HnqaTipHeader}" Content="{Binding}" />
+            <ScrollViewer Name="scvDetailFlyout" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" MaxHeight="{Binding BodyMaxHeight}" PreviewMouseWheel="DetailScrollViewer_PreviewMouseWheel">
+              <ContentControl Focusable="False" IsTabStop="False" ContentTemplate="{StaticResource HnqaTipBody}" Content="{Binding}" />
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </Popup>
+  </StackPanel>
+</UserControl>

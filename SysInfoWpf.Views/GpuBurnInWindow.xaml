@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SysInfoWpf.Views.GpuBurnInWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SysInfoWpf.Controls" Title="CA05 — Test GPU 3D" Width="1480" Height="1000" MinWidth="880" MinHeight="640" WindowStartupLocation="CenterOwner" Background="#070B14" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextRenderingMode="ClearType" xmlns:views="clr-namespace:SysInfoWpf.Views" KeyDown="Window_KeyDown">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="HudBg" Color="#C20B1222" />
+      <SolidColorBrush x:Key="HudLine" Color="#33FFFFFF" />
+      <SolidColorBrush x:Key="HudText" Color="#F1F5F9" />
+      <SolidColorBrush x:Key="HudMuted" Color="#94A3B8" />
+      <Style x:Key="HudCard" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{StaticResource HudBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource HudLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="16,12" />
+      </Style>
+      <Style x:Key="HudLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{StaticResource HudMuted}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+      <Style x:Key="HudValue" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{StaticResource HudText}" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="0,1,0,0" />
+      </Style>
+      <Style x:Key="ModeTile" TargetType="{x:Type Button}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="Bd" CornerRadius="8" Padding="16,12" BorderThickness="1.5" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}">
+                <ContentPresenter />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentSoftBrush}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Bd" Property="RenderTransform">
+                    <Setter.Value>
+                      <ScaleTransform ScaleX="0.985" ScaleY="0.985" />
+                    </Setter.Value>
+                  </Setter>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Bd" Property="UIElement.Opacity" Value="0.45" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="StopBig" TargetType="{x:Type Button}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="Bd" CornerRadius="8" Padding="22,12" Background="#DC2626" BorderBrush="#F87171" BorderThickness="1">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Property="Border.Background" Value="#B91C1C" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="OptLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid Row="0" ClipToBounds="True">
+      <Panel.Background>
+        <RadialGradientBrush Center="0.5,0.45" RadiusX="0.75" RadiusY="0.8">
+          <GradientStop Color="#16213E" Offset="0" />
+          <GradientStop Color="#070B14" Offset="1" />
+        </RadialGradientBrush>
+      </Panel.Background>
+      <Viewport3D Name="View3D" ClipToBounds="True">
+        <Viewport3D.Camera>
+          <PerspectiveCamera Position="0,1.4,6.4" LookDirection="0,-0.2,-1" UpDirection="0,1,0" FieldOfView="45" />
+        </Viewport3D.Camera>
+        <ModelVisual3D>
+          <ModelVisual3D.Content>
+            <Model3DGroup x:Name="SceneGroup">
+              <AmbientLight Color="#3A3F4D" />
+              <DirectionalLight Color="#FFFFFF" Direction="-1,-1,-2" />
+              <DirectionalLight Color="#22D3EE" Direction="2,0.5,-1" />
+              <DirectionalLight Color="#EC4899" Direction="-2,1,-0.5" />
+              <PointLight Color="#FFC080" Position="0,3,3" />
+            </Model3DGroup>
+          </ModelVisual3D.Content>
+        </ModelVisual3D>
+      </Viewport3D>
+      <Image Name="ImgSolar" Stretch="Fill" Visibility="Collapsed" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="Linear" />
+      <Viewbox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18" Stretch="Uniform" StretchDirection="DownOnly">
+        <Border Style="{StaticResource HudCard}" MinWidth="290">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Name="TxtFps" Text="—" FontSize="46" FontWeight="Black" Foreground="#FFFFFFFF" VerticalAlignment="Bottom" />
+              <StackPanel Margin="10,0,0,8" VerticalAlignment="Bottom">
+                <TextBlock Text="FPS" Foreground="#38BDF8" FontSize="13" FontWeight="Bold" />
+                <TextBlock Name="TxtFrameMs" Text="— ms/khung" Style="{StaticResource HudLabel}" />
+              </StackPanel>
+            </StackPanel>
+            <TextBlock Name="TxtFpsMinMax" Text="Min / TB / Max: —" Style="{StaticResource HudLabel}" Margin="0,0,0,8" />
+            <Border Height="54" CornerRadius="8" Background="#40000000" ClipToBounds="True" Margin="0,0,0,10">
+              <Canvas Name="FpsSparkHost">
+                <Polyline Name="FpsSpark" Stroke="#22D3EE" StrokeThickness="1.8" StrokeLineJoin="Round" />
+              </Canvas>
+            </Border>
+            <UniformGrid Columns="3">
+              <StackPanel Margin="0,0,10,8">
+                <TextBlock Name="LblTemp" Text="NHIỆT GPU" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtTemp" Text="—" Style="{StaticResource HudValue}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,8">
+                <TextBlock Name="LblLoad" Text="TẢI GPU" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtLoad" Text="—" Style="{StaticResource HudValue}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,0,8">
+                <TextBlock Name="LblPower" Text="ĐIỆN" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtPower" Text="—" Style="{StaticResource HudValue}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,8" ToolTip="Xung nhân đồ họa của đúng card đang test (cảm biến LHM / NVML). Không đọc được thì hiện —.">
+                <TextBlock Text="XUNG NHÂN" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtCoreClock" Text="—" Style="{StaticResource HudValue}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,8" ToolTip="Xung bộ nhớ (VRAM) của đúng card đang test (cảm biến LHM / NVML). Không đọc được thì hiện —.">
+                <TextBlock Text="XUNG BỘ NHỚ" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtMemClock" Text="—" Style="{StaticResource HudValue}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,0,8" ToolTip="VRAM đang dùng / tổng của đúng card đang test (NVML hoặc bộ đếm Windows GPU Adapter Memory theo LUID). Không đọc được thì hiện —.">
+                <TextBlock Text="VRAM" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtVram" Text="—" Style="{StaticResource HudValue}" FontSize="14" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="THỜI GIAN" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtElapsed" Text="00:00" Style="{StaticResource HudValue}" />
+              </StackPanel>
+              <StackPanel Name="PnlCompute" Margin="0,0,10,0" Grid.ColumnSpan="2" Visibility="Collapsed" ToolTip="Tải tính toán (compute): GPU chạy thêm bài toán nặng song song với hình 3D để ép card 100%. Chỉ có ở chế độ Cực đại.">
+                <TextBlock Text="TẢI TÍNH TOÁN" Style="{StaticResource HudLabel}" />
+                <TextBlock Name="TxtCompute" Text="tắt" Style="{StaticResource HudValue}" FontSize="14" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </UniformGrid>
+            <TextBlock Name="TxtThrottle" Text="Giảm xung: —" Style="{StaticResource HudLabel}" Margin="0,6,0,0" TextWrapping="Wrap" MaxWidth="360" HorizontalAlignment="Left" ToolTip="Lý do driver NVIDIA đang giảm xung (NVML). Card không có NVML (Intel / AMD) thì hiện không đọc được." />
+          </StackPanel>
+        </Border>
+      </Viewbox>
+      <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18" MaxWidth="420">
+        <Border Style="{StaticResource HudCard}" Padding="14,10">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Name="StatusDot" Width="10" Height="10" Fill="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBlock Name="TxtStatus" Text="Sẵn sàng — chọn 1 chế độ bên dưới để chạy" Foreground="#FFFFFFFF" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Name="TxtGpuName" Text="Đang nhận diện GPU…" Foreground="#CBD5E1" FontSize="12" Margin="18,4,0,0" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <Border Name="PnlResult" Style="{StaticResource HudCard}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,20" MaxWidth="560" MaxHeight="470" Visibility="Collapsed">
+        <DockPanel>
+          <TextBlock Name="TxtResultTitle" DockPanel.Dock="Top" Text="Kết quả" Foreground="#FFFFFFFF" FontSize="20" FontWeight="Bold" />
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Đóng thẻ" Padding="16,8" Margin="0,0,8,0" Click="BtnHideResult_Click" />
+            <Button Name="BtnRerun" Content="↻ Chạy lại" Padding="16,8" Style="{StaticResource PrimaryButton}" Click="BtnRerun_Click" />
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,8,0,0">
+            <TextBlock Name="TxtResult" Foreground="#E2E8F0" FontSize="13" TextWrapping="Wrap" LineHeight="21" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="18,14,18,12">
+      <StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <UniformGrid Name="PnlModes" Columns="4">
+            <Button Name="BtnModeQuick" Style="{StaticResource ModeTile}" ToolTip="Chạy 60 giây, đo FPS min / trung bình / max. Phím 1." Click="BtnModeQuick_Click">
+              <StackPanel>
+                <TextBlock Text="⚡  Nhanh · 1 phút" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="Đo FPS ổn định — xem nhanh card có khỏe không" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+              </StackPanel>
+            </Button>
+            <Button Name="BtnModeBurn" Style="{StaticResource ModeTile}" ToolTip="Chạy liên tục theo thời gian ở Tùy chọn, theo dõi nhiệt + tự dừng ở ngưỡng. Phím 2." Click="BtnModeBurn_Click">
+              <StackPanel>
+                <TextBlock Text="🔥  Burn-in · ổn định" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Name="TxtBurnSub" Text="Chạy 5 phút — kiểm tra nhiệt, hạ xung, treo" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+              </StackPanel>
+            </Button>
+            <Button Name="BtnModeMax" Style="{StaticResource ModeTile}" ToolTip="3D + tải tính toán DirectCompute cùng lúc — nặng nhất, nóng nhất. Phím 3." Click="BtnModeMax_Click">
+              <StackPanel>
+                <TextBlock Text="💪  Cực đại · 3D + Compute" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="Ép card 100% (gộp bài GPU 3D cũ) — xem nguồn &amp; tản nhiệt" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+              </StackPanel>
+            </Button>
+            <Button Name="BtnModeVram" Style="{StaticResource ModeTile}" Margin="0" ToolTip="Tự phát hiện dung lượng VRAM, nạp đầy khối 1–32 GB + kiểm từng byte, ĐỒNG THỜI ép lõi 100%. Chỉ kỹ thuật." Click="BtnModeVram_Click">
+              <StackPanel>
+                <TextBlock Text="🧠  VRAM Auto-Max" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="Nạp đầy VRAM + kiểm từng byte + ép lõi 100%" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+              </StackPanel>
+            </Button>
+          </UniformGrid>
+          <Button Name="BtnStop" Grid.Column="1" Style="{StaticResource StopBig}" Margin="12,0,0,0" Visibility="Collapsed" ToolTip="Dừng ngay (Esc)" Click="BtnStop_Click">
+            <TextBlock Text="⏹  Dừng" Foreground="#FFFFFFFF" FontSize="15" FontWeight="Bold" />
+          </Button>
+        </Grid>
+        <Border Name="PnlTempGraph" Margin="0,12,0,0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <TextBlock FontSize="11.5" Margin="10,5,10,3" TextWrapping="Wrap" IsHitTestVisible="False">
+                <Run Text="━ " Foreground="#EF4444" FontWeight="Bold" />
+                <Run Name="RunTempLbl" Text="Nhiệt GPU " Foreground="#EF4444" FontWeight="SemiBold" />
+                <Run Name="RunTempVal" Text="— đồ thị vẽ khi bắt đầu" Foreground="{DynamicResource TextMutedBrush}" />
+                <Run Text="      ━ " Foreground="#D97706" FontWeight="Bold" />
+                <Run Name="RunCpuTempLbl" Text="Nhiệt CPU " Foreground="#D97706" FontWeight="SemiBold" />
+                <Run Name="RunCpuTempVal" Text="" Foreground="{DynamicResource TextMutedBrush}" />
+              </TextBlock>
+              <c:AidaChart x:Name="TempChart" Height="120" Unit="°C" YMin="0" YMax="100" AutoMax="True" HotLine="90" SecondsPerPoint="0.5" ShowAll="True" ColorBands="True" WarmFrom="70" HotFrom="85" />
+            </StackPanel>
+            <Border Grid.Column="1" Width="1" Background="{DynamicResource LineBrush}" />
+            <StackPanel Grid.Column="2">
+              <TextBlock FontSize="11.5" Margin="10,5,10,3" TextWrapping="Wrap" IsHitTestVisible="False">
+                <Run Text="━ " Foreground="#3B82F6" FontWeight="Bold" />
+                <Run Name="RunLoadLbl" Text="Tải GPU " Foreground="#3B82F6" FontWeight="SemiBold" />
+                <Run Name="RunLoadVal" Text="" Foreground="{DynamicResource TextMutedBrush}" />
+                <Run Text="      ━ " Foreground="#059669" FontWeight="Bold" />
+                <Run Name="RunCpuLoadLbl" Text="Tải CPU " Foreground="#059669" FontWeight="SemiBold" />
+                <Run Name="RunCpuLoadVal" Text="" Foreground="{DynamicResource TextMutedBrush}" />
+              </TextBlock>
+              <c:AidaChart x:Name="LoadChart" Height="120" Unit="%" YMin="0" YMax="100" AutoMax="False" SecondsPerPoint="0.5" ShowAll="True" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Button Name="BtnSetup" Margin="0,10,0,0" HorizontalAlignment="Left" Padding="14,7" Cursor="Hand" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" ToolTip="Mở các tùy chọn nâng cao: độ phân giải, GPU, thời gian, ngưỡng nhiệt, toàn màn hình…" Click="BtnSetup_Click">
+          <TextBlock FontSize="13" Foreground="{DynamicResource AccentDarkBrush}">
+            <Run Name="RunSetupLbl" Text="⚙  Setup nâng cao" FontWeight="Bold" />
+            <Run Name="RunOptSummary" Text="  ·  GPU tự chọn · ngưỡng 90 °C · 5 phút" FontWeight="SemiBold" />
+          </TextBlock>
+        </Button>
+      </StackPanel>
+    </Border>
+    <Grid Name="SetupOverlay" RowSpan="2" ZIndex="100" Visibility="Collapsed">
+      <Border Background="#B3000000" MouseDown="SetupOverlay_BackdropDown" />
+      <Border HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="820" Margin="24" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="14">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" Margin="22,16,12,10">
+            <TextBlock Text="⚙  Setup nâng cao — Test GPU" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+            <Button HorizontalAlignment="Right" Width="34" Height="34" Cursor="Hand" BorderThickness="0" ToolTip="Đóng (Esc)" Click="SetupOverlay_Close">
+              <Control.Template>
+                <ControlTemplate TargetType="{x:Type Button}">
+                  <Border Name="Bg" Background="#00FFFFFF" CornerRadius="8">
+                    <Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="UIElement.IsMouseOver" Value="True">
+                      <Setter TargetName="Bg" Property="Border.Background" Value="#1F808080" />
+                    </Trigger>
+                    <Trigger Property="ButtonBase.IsPressed" Value="True">
+                      <Setter TargetName="Bg" Property="Border.Background" Value="#33808080" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Control.Template>
+            </Button>
+          </Grid>
+          <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,4" />
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="22,12,22,20">
+              <WrapPanel>
+                <TextBlock Text="Độ phân giải test:" Style="{StaticResource OptLabel}" />
+                <ComboBox Name="CmbTestRes" Width="190" Height="32" Margin="0,0,14,6" ToolTip="Như FurMark: độ phân giải càng cao càng nặng. Nhanh vẽ đúng số điểm ảnh này; Burn-in siêu mẫu 1,5×; Cực đại siêu mẫu 2× + chi tiết Ultra." SelectionChanged="Options_Changed">
+                  <ComboBoxItem Content="1280 × 720 (mặc định)" Tag="1280x720" IsSelected="True" />
+                  <ComboBoxItem Content="1600 × 900" Tag="1600x900" />
+                  <ComboBoxItem Content="1920 × 1080 (Full HD)" Tag="1920x1080" />
+                  <ComboBoxItem Content="2560 × 1440 (2K)" Tag="2560x1440" />
+                  <ComboBoxItem Content="3840 × 2160 (4K)" Tag="3840x2160" />
+                </ComboBox>
+                <TextBlock Text="Card test:" Style="{StaticResource OptLabel}" />
+                <ComboBox Name="CmbGpu" MinWidth="260" Height="32" Margin="0,0,14,6" ToolTip="Chọn card để test: card RỜI (mặc định) hoặc card tích hợp (on). Tải 3D (Direct3D 11) + tải tính toán chạy ĐÚNG trên card đã chọn." SelectionChanged="CmbGpu_SelectionChanged" />
+                <TextBlock Text="Thời gian Burn-in / Cực đại:" Style="{StaticResource OptLabel}" />
+                <ComboBox Name="CmbDuration" Width="150" Height="32" Margin="0,0,14,6" SelectionChanged="Options_Changed">
+                  <ComboBoxItem Content="5 phút" Tag="300" IsSelected="True" />
+                  <ComboBoxItem Content="10 phút" Tag="600" />
+                  <ComboBoxItem Content="15 phút" Tag="900" />
+                  <ComboBoxItem Content="30 phút" Tag="1800" />
+                  <ComboBoxItem Content="60 phút" Tag="3600" />
+                  <ComboBoxItem Content="Đến khi bấm Dừng" Tag="0" />
+                </ComboBox>
+                <TextBlock Text="Tự dừng khi nhiệt ≥" Style="{StaticResource OptLabel}" />
+                <ComboBox Name="CmbTempThreshold" Width="90" Height="32" Margin="0,0,14,6" SelectionChanged="Options_Changed">
+                  <ComboBoxItem Content="80 °C" Tag="80" />
+                  <ComboBoxItem Content="85 °C" Tag="85" />
+                  <ComboBoxItem Content="90 °C" Tag="90" IsSelected="True" />
+                  <ComboBoxItem Content="95 °C" Tag="95" />
+                </ComboBox>
+              </WrapPanel>
+              <WrapPanel>
+                <TextBlock Text="Cửa sổ:" Style="{StaticResource OptLabel}" />
+                <ComboBox Name="CmbResolution" Width="130" Height="32" Margin="0,0,14,6" SelectionChanged="CmbResolution_SelectionChanged">
+                  <ComboBoxItem Content="Tự động" Tag="" IsSelected="True" />
+                  <ComboBoxItem Content="1280 × 720" Tag="1280x720" />
+                  <ComboBoxItem Content="1366 × 768" Tag="1366x768" />
+                  <ComboBoxItem Content="1600 × 900" Tag="1600x900" />
+                  <ComboBoxItem Content="1920 × 1080" Tag="1920x1080" />
+                </ComboBox>
+                <CheckBox Name="ChkFullscreen" Content="Toàn màn hình (F11)" VerticalAlignment="Center" Margin="0,0,14,6" Checked="ChkFullscreen_Changed" Unchecked="ChkFullscreen_Changed" />
+                <CheckBox Name="ChkHeavyEffect" Content="Hiệu ứng nặng (blur)" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,6" Checked="ChkHeavyEffect_Changed" Unchecked="ChkHeavyEffect_Changed" />
+                <CheckBox Name="ChkCopyEngine" Content="Ép thêm khối Copy (D3D12 — kỹ thuật)" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,6" ToolTip="CHỈ cho kỹ thuật: ở chế độ Cực đại, chạy thêm tải sao chép bộ nhớ qua Direct3D 12 để làm bận khối COPY của GPU (hiện trong Task Manager). Thử nghiệm — nếu máy không hỗ trợ sẽ tự bỏ qua." />
+              </WrapPanel>
+              <WrapPanel>
+                <TextBlock Text="Chi tiết cảnh:" Style="{StaticResource OptLabel}" />
+                <ComboBox Name="CmbLod" Width="150" Height="32" Margin="0,0,14,6" ToolTip="Độ chi tiết hình (số hành tinh, vành đai, ánh sáng). Cao hơn = nặng hơn, FPS thấp hơn. 'Tự theo cấp' = Nhanh/Burn-in dùng Cao, Cực đại dùng Ultra." SelectionChanged="Options_Changed">
+                  <ComboBoxItem Content="Tự theo cấp" Tag="-1" IsSelected="True" />
+                  <ComboBoxItem Content="Thấp" Tag="0" />
+                  <ComboBoxItem Content="Vừa" Tag="1" />
+                  <ComboBoxItem Content="Cao" Tag="2" />
+                  <ComboBoxItem Content="Ultra" Tag="3" />
+                </ComboBox>
+                <CheckBox Name="ChkKeepAwake" Content="Giữ máy thức khi test" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,6" ToolTip="Chặn tắt màn hình / ngủ máy trong lúc test (nên bật cho Burn-in dài). Tự trả lại bình thường khi dừng." />
+              </WrapPanel>
+              <TextBlock Name="TxtGpuInfo" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,2,0,4" />
+              <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Text="3 cấp nặng dần: Nhanh ≈ 1920×1080 (đo FPS, khối lượng cố định) · Burn-in siêu mẫu 1,5× · Cực đại siêu mẫu 2× + chi tiết Ultra + tải tính toán. Vẽ bằng Direct3D 11 trên GPU đã chọn, không VSync — FPS là số khung GPU vẽ xong thật; laptop Optimus vẫn tải đúng card rời." />
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

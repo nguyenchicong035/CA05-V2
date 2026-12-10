@@ -1,0 +1,144 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SysInfoWpf.Controls">
+  <Style x:Key="PageTitle" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style x:Key="PageSub" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,4,0,14" />
+  </Style>
+  <Style x:Key="CardTitle2" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="15.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="Muted" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextBlock.LineHeight" Value="19.5" />
+  </Style>
+  <Style x:Key="TCard" TargetType="{x:Type Border}">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Border.CornerRadius" Value="8" />
+    <Setter Property="Border.Padding" Value="20" />
+    <Setter Property="Margin" Value="0,0,0,14" />
+  </Style>
+  <Style x:Key="BtnMain" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,8,0" />
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="#00FFFFFF" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentDarkBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Border Name="Bd" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Control.Padding}">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Name="PART_Icon" Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center" Stretch="Uniform" Source="{Binding Path=(c:Ui.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Icon}}" />
+                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+              </StackPanel>
+            </Border>
+            <Border Name="Overlay" Background="{DynamicResource AccentBrush}" Opacity="0" CornerRadius="9" IsHitTestVisible="False" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="c:Ui.Icon" Value="{x:Null}">
+              <Setter TargetName="PART_Icon" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="Overlay" Property="UIElement.Opacity" Value="0.10" />
+              <Setter TargetName="Bd" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Overlay" Property="UIElement.Opacity" Value="0.20" />
+            </Trigger>
+            <Trigger Property="UIElement.IsKeyboardFocused" Value="True">
+              <Setter TargetName="Bd" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Bd" Property="UIElement.Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="BtnSoft" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,8,0" />
+  </Style>
+  <Style x:Key="NavItem" TargetType="{x:Type RadioButton}">
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="Margin" Value="0,0,0,1" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type RadioButton}">
+          <Grid>
+            <Border Name="Bg" CornerRadius="10" Background="#00FFFFFF" BorderBrush="#00FFFFFF" BorderThickness="1" Padding="12,7">
+              <ContentPresenter VerticalAlignment="Center" />
+            </Border>
+            <Rectangle Name="Bar" Width="3" Height="20" RadiusX="1.5" RadiusY="1.5" HorizontalAlignment="Left" Margin="2,0,0,0" Fill="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Value="{DynamicResource HoverBrush}" Property="Border.Background" />
+              <Setter Value="{DynamicResource TextBrush}" Property="Foreground" />
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+              <Setter TargetName="Bg" Value="{DynamicResource SelectedBrush}" Property="Border.Background" />
+              <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+              <Setter Value="{DynamicResource TextBrush}" Property="Foreground" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="NavText" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+  </Style>
+  <Style x:Key="Switch" TargetType="{x:Type ToggleButton}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+          <Border Name="Track" Width="64" Height="34" CornerRadius="17" BorderThickness="1" Background="{DynamicResource LineStrongBrush}" BorderBrush="{DynamicResource LineStrongBrush}">
+            <Ellipse Name="Knob" Width="26" Height="26" Fill="#FFFFFFFF" HorizontalAlignment="Left" Margin="3,0,0,0" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+              <Setter TargetName="Track" Value="{DynamicResource AccentBrush}" Property="Border.Background" />
+              <Setter TargetName="Track" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+              <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+              <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Track" Property="UIElement.Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

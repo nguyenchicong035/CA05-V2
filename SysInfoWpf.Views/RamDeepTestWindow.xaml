@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SysInfoWpf.Views.RamDeepTestWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:SysInfoWpf.Controls" Title="CA05 — RAM chuyên sâu" Width="1040" Height="780" MinWidth="860" MinHeight="620" WindowStartupLocation="CenterOwner" Background="{DynamicResource WindowBgBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextRenderingMode="ClearType" xmlns:views="clr-namespace:SysInfoWpf.Views" KeyDown="Window_KeyDown">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="Card" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Border.CornerRadius" Value="8" />
+        <Setter Property="Border.Padding" Value="18,16" />
+        <Setter Property="Margin" Value="0,0,0,14" />
+      </Style>
+      <Style x:Key="Muted" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="12.5" />
+      </Style>
+      <Style x:Key="Stat" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      </Style>
+      <Style x:Key="StatLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      </Style>
+      <Style x:Key="PresetTile" TargetType="{x:Type Button}">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="Bd" CornerRadius="8" Padding="16,14" BorderThickness="1.5" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}">
+                <ContentPresenter />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentBrush}" Property="Border.BorderBrush" />
+                  <Setter TargetName="Bd" Value="{DynamicResource AccentSoftBrush}" Property="Border.Background" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Bd" Property="UIElement.Opacity" Value="0.45" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="DeepBtn" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="MinHeight" Value="34" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="22,16">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border Width="52" Height="52" CornerRadius="8" VerticalAlignment="Center" Margin="0,0,14,0">
+          <Border.Background>
+            <SolidColorBrush Color="#005FB8" />
+          </Border.Background>
+          <Image Width="30" Height="30" Source="{Binding Source=ram, Converter={StaticResource Icon}}" />
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="RAM chuyên sâu" FontSize="21" FontWeight="Bold" />
+          <TextBlock Name="TxtMachine" Text="Đang đọc thông tin RAM…" Style="{StaticResource Muted}" FontSize="13" Margin="0,2,0,0" />
+        </StackPanel>
+        <Border Grid.Column="2" CornerRadius="999" Padding="12,5" VerticalAlignment="Center" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}">
+          <TextBlock Name="TxtEngineChip" Text="Engine Turbo · đa luồng · AVX2" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+        </Border>
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,16,20,8">
+      <StackPanel>
+        <Grid Name="PnlPresets" Margin="0,0,0,14">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="0" Style="{StaticResource PresetTile}" Tag="quick" ToolTip="Phím 1" Click="Preset_Click">
+            <StackPanel>
+              <TextBlock Text="⚡ Nhanh" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+              <TextBlock Text="~1 phút" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,4" />
+              <TextBlock Text="Soi nhanh lỗi rõ ràng khi mua / bán máy" Style="{StaticResource Muted}" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Style="{StaticResource PresetTile}" Tag="standard" ToolTip="Phím 2" Click="Preset_Click">
+            <StackPanel>
+              <TextBlock Text="🛡 Tiêu chuẩn" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+              <TextBlock Text="~5 phút · khuyên dùng" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,4" />
+              <TextBlock Text="Nhiều chu kỳ + bit fade, bắt lỗi chập chờn" Style="{StaticResource Muted}" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Style="{StaticResource PresetTile}" ToolTip="Phím 3" Click="BtnCustom_Click">
+            <StackPanel>
+              <TextBlock Text="⚙ Tùy chọn" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+              <TextBlock Text="Chọn thời gian · độ kỹ" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,4" />
+              <TextBlock Text="Tự chọn kiểu test RAM &amp; chế độ" Style="{StaticResource Muted}" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Style="{StaticResource PresetTile}" Margin="0" Tag="endless" ToolTip="Phím 4" Click="Preset_Click">
+            <StackPanel>
+              <TextBlock Text="∞ Qua đêm" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+              <TextBlock Text="Đến khi bấm Dừng" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,4" />
+              <TextBlock Text="Chạy liên tục, tự ghi kết quả" Style="{StaticResource Muted}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Grid Width="104" Height="104" Margin="0,0,18,0">
+                <Ellipse Stroke="{DynamicResource LineBrush}" StrokeThickness="9" />
+                <Path Name="RingArc" Stroke="{DynamicResource AccentBrush}" StrokeThickness="9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <TextBlock Name="TxtPercent" Text="0%" FontSize="24" FontWeight="Black" HorizontalAlignment="Center" />
+                  <TextBlock Name="TxtCycle" Text="sẵn sàng" Style="{StaticResource StatLabel}" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Name="TxtTitle" Text="Chọn 1 mức ở trên để bắt đầu" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock Name="TxtCurrent" Text="Máy có thể chậm trong lúc test — nên đóng bớt ứng dụng nặng." Style="{StaticResource Muted}" FontSize="13" Margin="0,3,0,10" />
+                <UniformGrid Columns="4">
+                  <StackPanel Margin="0,0,10,0">
+                    <TextBlock Text="LỖI" Style="{StaticResource StatLabel}" />
+                    <TextBlock Name="TxtErrors" Text="0" Style="{StaticResource Stat}" Foreground="{DynamicResource OkBrush}" />
+                  </StackPanel>
+                  <StackPanel Margin="0,0,10,0">
+                    <TextBlock Text="TỐC ĐỘ" Style="{StaticResource StatLabel}" />
+                    <TextBlock Name="TxtSpeed" Text="—" Style="{StaticResource Stat}" />
+                  </StackPanel>
+                  <StackPanel Margin="0,0,10,0">
+                    <TextBlock Text="ĐÃ CHẠY" Style="{StaticResource StatLabel}" />
+                    <TextBlock Name="TxtElapsed" Text="00:00" Style="{StaticResource Stat}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="CÒN LẠI" Style="{StaticResource StatLabel}" />
+                    <TextBlock Name="TxtEta" Text="—" Style="{StaticResource Stat}" />
+                  </StackPanel>
+                </UniformGrid>
+              </StackPanel>
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Name="BtnPause" Content="⏸ Tạm dừng" Style="{StaticResource DeepBtn}" MinWidth="120" IsEnabled="False" Click="BtnPause_Click" />
+                <Button Name="BtnStop" Content="■ Dừng" Style="{StaticResource DeepBtn}" MinWidth="120" IsEnabled="False" Click="BtnStop_Click" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Name="TxtMapTitle" Text="BẢN ĐỒ VÙNG RAM ĐANG TEST" Style="{StaticResource StatLabel}" Margin="0,14,0,6" />
+            <ItemsControl Name="MapCells">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock Name="TxtTestsLine" Style="{StaticResource Muted}" Margin="0,8,0,0" />
+            <Grid Margin="0,12,0,0">
+              <TextBlock FontSize="11.5" IsHitTestVisible="False">
+                <Run Text="━ " Foreground="#3B82F6" FontWeight="Bold" />
+                <Run Text="Mức dùng bộ nhớ (hệ thống) " Foreground="#3B82F6" FontWeight="SemiBold" />
+                <Run Name="RunRamPct" Text="" Foreground="{DynamicResource TextMutedBrush}" />
+              </TextBlock>
+              <TextBlock Name="TxtMemSpec" HorizontalAlignment="Right" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+            </Grid>
+            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,3,0,8">
+              <c:AidaChart x:Name="RamPctChart" Height="96" Unit="%" YMin="0" YMax="100" AutoMax="False" SecondsPerPoint="0.25" ShowAll="True" />
+            </Border>
+            <UniformGrid Columns="3" Rows="2">
+              <StackPanel Margin="0,0,10,8">
+                <TextBlock Text="ĐANG DÙNG" Style="{StaticResource StatLabel}" />
+                <TextBlock Name="TxtMemInUse" Text="—" Style="{StaticResource Stat}" FontSize="16" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,8">
+                <TextBlock Text="CÒN TRỐNG" Style="{StaticResource StatLabel}" />
+                <TextBlock Name="TxtMemAvail" Text="—" Style="{StaticResource Stat}" FontSize="16" />
+              </StackPanel>
+              <StackPanel Margin="0,0,0,8" ToolTip="Bộ nhớ ảo mà Windows đã hứa cấp cho các ứng dụng (dùng / giới hạn = RAM + file trang). Vượt RAM là bình thường.">
+                <TextBlock Text="ĐÃ CẤP PHÁT (COMMIT)" Style="{StaticResource StatLabel}" />
+                <TextBlock Name="TxtMemCommit" Text="—" Style="{StaticResource Stat}" FontSize="16" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="ĐỆM (CACHED)" Style="{StaticResource StatLabel}" />
+                <TextBlock Name="TxtMemCached" Text="—" Style="{StaticResource Stat}" FontSize="16" />
+              </StackPanel>
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="PAGED POOL" Style="{StaticResource StatLabel}" />
+                <TextBlock Name="TxtMemPaged" Text="—" Style="{StaticResource Stat}" FontSize="16" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="NON-PAGED POOL" Style="{StaticResource StatLabel}" />
+                <TextBlock Name="TxtMemNonPaged" Text="—" Style="{StaticResource Stat}" FontSize="16" />
+              </StackPanel>
+            </UniformGrid>
+          </StackPanel>
+        </Border>
+        <Border Name="PnlVerdict" Style="{StaticResource Card}" Visibility="Collapsed" BorderThickness="2">
+          <StackPanel>
+            <TextBlock Name="TxtVerdict" FontSize="19" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Name="TxtVerdictDetail" Style="{StaticResource Muted}" FontSize="13" LineHeight="21" Margin="0,6,0,0" />
+            <WrapPanel Margin="0,10,0,0">
+              <Button Content="📄 Mở báo cáo HTML" Style="{StaticResource DeepBtn}" Click="BtnOpenReport_Click" />
+              <Button Content="↻ Chạy lại" Style="{StaticResource DeepBtn}" Click="BtnRerun_Click" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Expander Margin="0,0,0,14">
+          <HeaderedContentControl.Header>
+            <TextBlock Text="Lịch sử, bảng lỗi chi tiết &amp; nâng cao (UEFI, nhập báo cáo)" FontWeight="SemiBold" FontSize="13.5" />
+          </HeaderedContentControl.Header>
+          <StackPanel Margin="0,10,0,0">
+            <TextBlock Style="{StaticResource Muted}" FontWeight="SemiBold" Text="{Binding SmbiosInfo}" />
+            <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" Text="{Binding SelectedRunDetail}" />
+            <ListView Name="HistoryList" MaxHeight="200" BorderThickness="0" Background="#00FFFFFF" Margin="0,8,0,0" ItemsSource="{Binding History}" SelectedItem="{Binding SelectedRun, Mode=TwoWay}">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="Ngày (UTC)" Width="170" DisplayMemberBinding="{Binding CreatedUtc}" />
+                  <GridViewColumn Header="Mức" Width="140" DisplayMemberBinding="{Binding Preset}" />
+                  <GridViewColumn Header="Kết quả" Width="160" DisplayMemberBinding="{Binding Result}" />
+                  <GridViewColumn Header="Lỗi" Width="70" DisplayMemberBinding="{Binding ErrorCount}" />
+                  <GridViewColumn Header="Phiên" Width="260" DisplayMemberBinding="{Binding SessionUuid}" />
+                </GridView>
+              </ListView.View>
+            </ListView>
+            <TextBlock Text="Lỗi chi tiết (200 dòng đầu):" FontWeight="SemiBold" Margin="0,10,0,2" />
+            <ListView BorderThickness="0" Background="#00FFFFFF" MaxHeight="220" ItemsSource="{Binding Errors}">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="Thuật toán" Width="190" DisplayMemberBinding="{Binding Algorithm}" />
+                  <GridViewColumn Header="Pha" Width="130" DisplayMemberBinding="{Binding Phase}" />
+                  <GridViewColumn Header="Luồng" Width="60" DisplayMemberBinding="{Binding Worker}" />
+                  <GridViewColumn Header="Offset (byte)" Width="130" DisplayMemberBinding="{Binding ByteOffset}" />
+                  <GridViewColumn Header="XOR" Width="170" DisplayMemberBinding="{Binding XorMask, StringFormat=X16}" />
+                  <GridViewColumn Header="Bit lệch" Width="70" DisplayMemberBinding="{Binding Popcount}" />
+                </GridView>
+              </ListView.View>
+            </ListView>
+            <WrapPanel Margin="0,10,0,0">
+              <Button Name="BtnImport" Content="Nhập báo cáo…" Style="{StaticResource DeepBtn}" Click="BtnImport_Click" />
+              <Button Name="BtnPreflight" Content="✓ Kiểm tra sẵn sàng UEFI" Style="{StaticResource DeepBtn}" Click="BtnPreflight_Click" />
+              <Button Name="BtnPrepareUsb" Content="Chuẩn bị USB" Style="{StaticResource DeepBtn}" Click="BtnPrepareUsb_Click" />
+              <Button Name="BtnReboot" Content="↻ Khởi động lại để test" Style="{StaticResource DeepBtn}" ToolTip="Khóa cho đến khi có engine UEFI thật + kiểm tra sẵn sàng đạt." IsEnabled="{Binding CanReboot}" Click="BtnReboot_Click" />
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Muted}" Text="{Binding UefiEngineText}" />
+            <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding StatusText}" />
+          </StackPanel>
+        </Expander>
+        <TextBlock Style="{StaticResource Muted}" Margin="2,10,2,14" FontSize="11.5" Text="Mặc định test TỐI ĐA phần RAM trống Windows cấp được (chỉ chừa buffer nhỏ); không biết địa chỉ vật lý nên không chỉ đích danh khe / chip. Muốn test 100% TOÀN BỘ thanh RAM phải dùng công cụ test lúc khởi động (ngoài Windows). Có lỗi: thử lại với XMP/EXPO tắt, rồi thử từng thanh / từng khe. Không lỗi ≠ chứng minh RAM hoàn hảo." />
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Name="CustomOverlay" RowSpan="2" ZIndex="100" Visibility="Collapsed">
+      <Border Background="#B3000000" MouseDown="CustomOverlay_BackdropDown" />
+      <Border HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Margin="24" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="14">
+        <StackPanel Margin="24,18,24,20">
+          <Grid Margin="0,0,0,6">
+            <TextBlock Text="⚙  Tùy chọn test RAM" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+            <Button HorizontalAlignment="Right" Width="34" Height="34" Cursor="Hand" BorderThickness="0" ToolTip="Đóng (Esc)" Click="CustomOverlay_Close">
+              <Control.Template>
+                <ControlTemplate TargetType="{x:Type Button}">
+                  <Border Name="Bg" Background="#00FFFFFF" CornerRadius="8">
+                    <Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="UIElement.IsMouseOver" Value="True">
+                      <Setter TargetName="Bg" Property="Border.Background" Value="#1F808080" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Control.Template>
+            </Button>
+          </Grid>
+          <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
+          <TextBlock Text="Thời gian test" FontWeight="SemiBold" Margin="0,0,0,4" />
+          <ComboBox Name="CmbCustomTime" Height="34" Margin="0,0,0,14">
+            <ComboBoxItem Content="1 phút" Tag="60" />
+            <ComboBoxItem Content="5 phút" Tag="300" IsSelected="True" />
+            <ComboBoxItem Content="10 phút" Tag="600" />
+            <ComboBoxItem Content="30 phút" Tag="1800" />
+            <ComboBoxItem Content="60 phút" Tag="3600" />
+            <ComboBoxItem Content="Đến khi bấm Dừng" Tag="0" />
+          </ComboBox>
+          <TextBlock Text="Độ kỹ (kiểu test)" FontWeight="SemiBold" Margin="0,0,0,4" />
+          <ComboBox Name="CmbCustomDepth" Height="34" Margin="0,0,0,8">
+            <ComboBoxItem Content="Nhẹ — 1 chu kỳ, nhanh" Tag="light" />
+            <ComboBoxItem Content="Vừa — 1 chu kỳ + bit-fade (giữ dữ liệu)" Tag="normal" IsSelected="True" />
+            <ComboBoxItem Content="Kỹ — 2 chu kỳ + bit-fade, bắt lỗi hiếm" Tag="hard" />
+          </ComboBox>
+          <TextBlock Style="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,14" Text="Bài test cụ thể tự chọn theo loại RAM máy (DDR4/5/LPDDR). Bit-fade = ghi mẫu, chờ, đọc lại để bắt lỗi giữ dữ liệu theo thời gian." />
+          <Button Content="▶ Bắt đầu" Style="{StaticResource DeepBtn}" HorizontalAlignment="Right" MinWidth="130" Click="BtnCustomStart_Click" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

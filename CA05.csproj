@@ -1,0 +1,676 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CA05</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>WinExe</OutputType>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS0162;CS0168;CS0169;CS0219;CS0414;CS0649;CS8632;CS0108;CS0114;CS8981;WPF0001</NoWarn>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>SysInfoWpf</RootNamespace>
+    
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="SysInfoWpf.Data.CpuSpecs.tsv.gz" />
+    <None Remove="SysInfoWpf.Data.qa98native.exe" />
+    <None Remove="SysInfoWpf.Drivers.PawnIO_setup.exe" />
+    <EmbeddedResource Include="SysInfoWpf.Data.CpuSpecs.tsv.gz" LogicalName="SysInfoWpf.Data.CpuSpecs.tsv.gz" />
+    <EmbeddedResource Include="SysInfoWpf.Data.qa98native.exe" LogicalName="SysInfoWpf.Data.qa98native.exe" />
+    <EmbeddedResource Include="SysInfoWpf.Drivers.PawnIO_setup.exe" LogicalName="SysInfoWpf.Drivers.PawnIO_setup.exe" />
+    <ApplicationDefinition Remove="SysInfoWpf/App.xaml" />
+    <ApplicationDefinition Include="SysInfoWpf/App.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="app.xaml" />
+    <Page Remove="SysInfoWpf.Controls/Win11BatteryControl.xaml" />
+    <Page Remove="SysInfoWpf.Services/CustomTrayDockWindow.xaml" />
+    <Page Remove="SysInfoWpf.Views.Controls/HeroBanner.xaml" />
+    <Page Remove="SysInfoWpf.Views/BatteryTestView.xaml" />
+    <Page Remove="SysInfoWpf.Views/DiskPartitionView.xaml" />
+    <Page Remove="SysInfoWpf.Views/FeedbackWindow.xaml" />
+    <Page Remove="SysInfoWpf.Views/FullCheckWindow.xaml" />
+    <Page Remove="SysInfoWpf.Views/GpuBurnInWindow.xaml" />
+    <Page Remove="SysInfoWpf.Views/RamDeepTestWindow.xaml" />
+    <Page Remove="SysInfoWpf.Views/SensorsView.xaml" />
+    <Page Remove="SysInfoWpf.Views/SettingsWindow.xaml" />
+    <Page Remove="SysInfoWpf.Views/ToolsWindow.xaml" />
+    <Page Remove="SysInfoWpf.Views/TraySettingsPanel.xaml" />
+    <Page Remove="SysInfoWpf/GpuDashboardCard.xaml" />
+    <Page Remove="SysInfoWpf/MainWindow.xaml" />
+    <Page Remove="SysInfoWpf/StressTestWindow.xaml" />
+    <Page Remove="themes/datelook.xaml" />
+    <Page Remove="themes/herokit.xaml" />
+    <Page Remove="themes/theme.xaml" />
+    <Page Remove="themes/toolslook.xaml" />
+    <Page Include="SysInfoWpf.Controls/Win11BatteryControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/win11batterycontrol.xaml" />
+    <Page Include="SysInfoWpf.Services/CustomTrayDockWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="services/customtraydockwindow.xaml" />
+    <Page Include="SysInfoWpf.Views.Controls/HeroBanner.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/controls/herobanner.xaml" />
+    <Page Include="SysInfoWpf.Views/BatteryTestView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/batterytestview.xaml" />
+    <Page Include="SysInfoWpf.Views/DiskPartitionView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/diskpartitionview.xaml" />
+    <Page Include="SysInfoWpf.Views/FeedbackWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/feedbackwindow.xaml" />
+    <Page Include="SysInfoWpf.Views/FullCheckWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/fullcheckwindow.xaml" />
+    <Page Include="SysInfoWpf.Views/GpuBurnInWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/gpuburninwindow.xaml" />
+    <Page Include="SysInfoWpf.Views/RamDeepTestWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/ramdeeptestwindow.xaml" />
+    <Page Include="SysInfoWpf.Views/SensorsView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/sensorsview.xaml" />
+    <Page Include="SysInfoWpf.Views/SettingsWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/settingswindow.xaml" />
+    <Page Include="SysInfoWpf.Views/ToolsWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/toolswindow.xaml" />
+    <Page Include="SysInfoWpf.Views/TraySettingsPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/traysettingspanel.xaml" />
+    <Page Include="SysInfoWpf/GpuDashboardCard.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="views/controls/gpudashboardcard.xaml" />
+    <Page Include="SysInfoWpf/MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+    <Page Include="SysInfoWpf/StressTestWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="stresstestwindow.xaml" />
+    <Page Include="themes/datelook.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/datelook.xaml" />
+    <Page Include="themes/herokit.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/herokit.xaml" />
+    <Page Include="themes/theme.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/theme.xaml" />
+    <Page Include="themes/toolslook.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/toolslook.xaml" />
+    <Resource Remove="app.ico" />
+    <Resource Remove="assets/flags/ad.png" />
+    <Resource Remove="assets/flags/ae.png" />
+    <Resource Remove="assets/flags/af.png" />
+    <Resource Remove="assets/flags/ag.png" />
+    <Resource Remove="assets/flags/ai.png" />
+    <Resource Remove="assets/flags/al.png" />
+    <Resource Remove="assets/flags/am.png" />
+    <Resource Remove="assets/flags/ao.png" />
+    <Resource Remove="assets/flags/aq.png" />
+    <Resource Remove="assets/flags/ar.png" />
+    <Resource Remove="assets/flags/as.png" />
+    <Resource Remove="assets/flags/at.png" />
+    <Resource Remove="assets/flags/au.png" />
+    <Resource Remove="assets/flags/aw.png" />
+    <Resource Remove="assets/flags/ax.png" />
+    <Resource Remove="assets/flags/az.png" />
+    <Resource Remove="assets/flags/ba.png" />
+    <Resource Remove="assets/flags/bb.png" />
+    <Resource Remove="assets/flags/bd.png" />
+    <Resource Remove="assets/flags/be.png" />
+    <Resource Remove="assets/flags/bf.png" />
+    <Resource Remove="assets/flags/bg.png" />
+    <Resource Remove="assets/flags/bh.png" />
+    <Resource Remove="assets/flags/bi.png" />
+    <Resource Remove="assets/flags/bj.png" />
+    <Resource Remove="assets/flags/bl.png" />
+    <Resource Remove="assets/flags/bm.png" />
+    <Resource Remove="assets/flags/bn.png" />
+    <Resource Remove="assets/flags/bo.png" />
+    <Resource Remove="assets/flags/bq.png" />
+    <Resource Remove="assets/flags/br.png" />
+    <Resource Remove="assets/flags/bs.png" />
+    <Resource Remove="assets/flags/bt.png" />
+    <Resource Remove="assets/flags/bv.png" />
+    <Resource Remove="assets/flags/bw.png" />
+    <Resource Remove="assets/flags/by.png" />
+    <Resource Remove="assets/flags/bz.png" />
+    <Resource Remove="assets/flags/ca.png" />
+    <Resource Remove="assets/flags/cc.png" />
+    <Resource Remove="assets/flags/cd.png" />
+    <Resource Remove="assets/flags/cf.png" />
+    <Resource Remove="assets/flags/cg.png" />
+    <Resource Remove="assets/flags/ch.png" />
+    <Resource Remove="assets/flags/ci.png" />
+    <Resource Remove="assets/flags/ck.png" />
+    <Resource Remove="assets/flags/cl.png" />
+    <Resource Remove="assets/flags/cm.png" />
+    <Resource Remove="assets/flags/cn.png" />
+    <Resource Remove="assets/flags/co.png" />
+    <Resource Remove="assets/flags/cr.png" />
+    <Resource Remove="assets/flags/cu.png" />
+    <Resource Remove="assets/flags/cv.png" />
+    <Resource Remove="assets/flags/cw.png" />
+    <Resource Remove="assets/flags/cx.png" />
+    <Resource Remove="assets/flags/cy.png" />
+    <Resource Remove="assets/flags/cz.png" />
+    <Resource Remove="assets/flags/de.png" />
+    <Resource Remove="assets/flags/dj.png" />
+    <Resource Remove="assets/flags/dk.png" />
+    <Resource Remove="assets/flags/dm.png" />
+    <Resource Remove="assets/flags/do.png" />
+    <Resource Remove="assets/flags/dz.png" />
+    <Resource Remove="assets/flags/ec.png" />
+    <Resource Remove="assets/flags/ee.png" />
+    <Resource Remove="assets/flags/eg.png" />
+    <Resource Remove="assets/flags/eh.png" />
+    <Resource Remove="assets/flags/er.png" />
+    <Resource Remove="assets/flags/es.png" />
+    <Resource Remove="assets/flags/et.png" />
+    <Resource Remove="assets/flags/eu.png" />
+    <Resource Remove="assets/flags/fi.png" />
+    <Resource Remove="assets/flags/fj.png" />
+    <Resource Remove="assets/flags/fk.png" />
+    <Resource Remove="assets/flags/fm.png" />
+    <Resource Remove="assets/flags/fo.png" />
+    <Resource Remove="assets/flags/fr.png" />
+    <Resource Remove="assets/flags/ga.png" />
+    <Resource Remove="assets/flags/gb.png" />
+    <Resource Remove="assets/flags/gd.png" />
+    <Resource Remove="assets/flags/ge.png" />
+    <Resource Remove="assets/flags/gf.png" />
+    <Resource Remove="assets/flags/gg.png" />
+    <Resource Remove="assets/flags/gh.png" />
+    <Resource Remove="assets/flags/gi.png" />
+    <Resource Remove="assets/flags/gl.png" />
+    <Resource Remove="assets/flags/gm.png" />
+    <Resource Remove="assets/flags/gn.png" />
+    <Resource Remove="assets/flags/gp.png" />
+    <Resource Remove="assets/flags/gq.png" />
+    <Resource Remove="assets/flags/gr.png" />
+    <Resource Remove="assets/flags/gs.png" />
+    <Resource Remove="assets/flags/gt.png" />
+    <Resource Remove="assets/flags/gu.png" />
+    <Resource Remove="assets/flags/gw.png" />
+    <Resource Remove="assets/flags/gy.png" />
+    <Resource Remove="assets/flags/hk.png" />
+    <Resource Remove="assets/flags/hm.png" />
+    <Resource Remove="assets/flags/hn.png" />
+    <Resource Remove="assets/flags/hr.png" />
+    <Resource Remove="assets/flags/ht.png" />
+    <Resource Remove="assets/flags/hu.png" />
+    <Resource Remove="assets/flags/id.png" />
+    <Resource Remove="assets/flags/ie.png" />
+    <Resource Remove="assets/flags/il.png" />
+    <Resource Remove="assets/flags/im.png" />
+    <Resource Remove="assets/flags/in.png" />
+    <Resource Remove="assets/flags/io.png" />
+    <Resource Remove="assets/flags/iq.png" />
+    <Resource Remove="assets/flags/ir.png" />
+    <Resource Remove="assets/flags/is.png" />
+    <Resource Remove="assets/flags/it.png" />
+    <Resource Remove="assets/flags/je.png" />
+    <Resource Remove="assets/flags/jm.png" />
+    <Resource Remove="assets/flags/jo.png" />
+    <Resource Remove="assets/flags/jp.png" />
+    <Resource Remove="assets/flags/ke.png" />
+    <Resource Remove="assets/flags/kg.png" />
+    <Resource Remove="assets/flags/kh.png" />
+    <Resource Remove="assets/flags/ki.png" />
+    <Resource Remove="assets/flags/km.png" />
+    <Resource Remove="assets/flags/kn.png" />
+    <Resource Remove="assets/flags/kp.png" />
+    <Resource Remove="assets/flags/kr.png" />
+    <Resource Remove="assets/flags/kw.png" />
+    <Resource Remove="assets/flags/ky.png" />
+    <Resource Remove="assets/flags/kz.png" />
+    <Resource Remove="assets/flags/la.png" />
+    <Resource Remove="assets/flags/lb.png" />
+    <Resource Remove="assets/flags/lc.png" />
+    <Resource Remove="assets/flags/li.png" />
+    <Resource Remove="assets/flags/lk.png" />
+    <Resource Remove="assets/flags/lr.png" />
+    <Resource Remove="assets/flags/ls.png" />
+    <Resource Remove="assets/flags/lt.png" />
+    <Resource Remove="assets/flags/lu.png" />
+    <Resource Remove="assets/flags/lv.png" />
+    <Resource Remove="assets/flags/ly.png" />
+    <Resource Remove="assets/flags/ma.png" />
+    <Resource Remove="assets/flags/mc.png" />
+    <Resource Remove="assets/flags/md.png" />
+    <Resource Remove="assets/flags/me.png" />
+    <Resource Remove="assets/flags/mf.png" />
+    <Resource Remove="assets/flags/mg.png" />
+    <Resource Remove="assets/flags/mh.png" />
+    <Resource Remove="assets/flags/mk.png" />
+    <Resource Remove="assets/flags/ml.png" />
+    <Resource Remove="assets/flags/mm.png" />
+    <Resource Remove="assets/flags/mn.png" />
+    <Resource Remove="assets/flags/mo.png" />
+    <Resource Remove="assets/flags/mp.png" />
+    <Resource Remove="assets/flags/mq.png" />
+    <Resource Remove="assets/flags/mr.png" />
+    <Resource Remove="assets/flags/ms.png" />
+    <Resource Remove="assets/flags/mt.png" />
+    <Resource Remove="assets/flags/mu.png" />
+    <Resource Remove="assets/flags/mv.png" />
+    <Resource Remove="assets/flags/mw.png" />
+    <Resource Remove="assets/flags/mx.png" />
+    <Resource Remove="assets/flags/my.png" />
+    <Resource Remove="assets/flags/mz.png" />
+    <Resource Remove="assets/flags/na.png" />
+    <Resource Remove="assets/flags/nc.png" />
+    <Resource Remove="assets/flags/ne.png" />
+    <Resource Remove="assets/flags/nf.png" />
+    <Resource Remove="assets/flags/ng.png" />
+    <Resource Remove="assets/flags/ni.png" />
+    <Resource Remove="assets/flags/nl.png" />
+    <Resource Remove="assets/flags/no.png" />
+    <Resource Remove="assets/flags/np.png" />
+    <Resource Remove="assets/flags/nr.png" />
+    <Resource Remove="assets/flags/nu.png" />
+    <Resource Remove="assets/flags/nz.png" />
+    <Resource Remove="assets/flags/om.png" />
+    <Resource Remove="assets/flags/pa.png" />
+    <Resource Remove="assets/flags/pe.png" />
+    <Resource Remove="assets/flags/pf.png" />
+    <Resource Remove="assets/flags/pg.png" />
+    <Resource Remove="assets/flags/ph.png" />
+    <Resource Remove="assets/flags/pk.png" />
+    <Resource Remove="assets/flags/pl.png" />
+    <Resource Remove="assets/flags/pm.png" />
+    <Resource Remove="assets/flags/pn.png" />
+    <Resource Remove="assets/flags/pr.png" />
+    <Resource Remove="assets/flags/ps.png" />
+    <Resource Remove="assets/flags/pt.png" />
+    <Resource Remove="assets/flags/pw.png" />
+    <Resource Remove="assets/flags/py.png" />
+    <Resource Remove="assets/flags/qa.png" />
+    <Resource Remove="assets/flags/re.png" />
+    <Resource Remove="assets/flags/ro.png" />
+    <Resource Remove="assets/flags/rs.png" />
+    <Resource Remove="assets/flags/ru.png" />
+    <Resource Remove="assets/flags/rw.png" />
+    <Resource Remove="assets/flags/sa.png" />
+    <Resource Remove="assets/flags/sb.png" />
+    <Resource Remove="assets/flags/sc.png" />
+    <Resource Remove="assets/flags/sd.png" />
+    <Resource Remove="assets/flags/se.png" />
+    <Resource Remove="assets/flags/sg.png" />
+    <Resource Remove="assets/flags/sh.png" />
+    <Resource Remove="assets/flags/si.png" />
+    <Resource Remove="assets/flags/sj.png" />
+    <Resource Remove="assets/flags/sk.png" />
+    <Resource Remove="assets/flags/sl.png" />
+    <Resource Remove="assets/flags/sm.png" />
+    <Resource Remove="assets/flags/sn.png" />
+    <Resource Remove="assets/flags/so.png" />
+    <Resource Remove="assets/flags/sr.png" />
+    <Resource Remove="assets/flags/ss.png" />
+    <Resource Remove="assets/flags/st.png" />
+    <Resource Remove="assets/flags/sv.png" />
+    <Resource Remove="assets/flags/sx.png" />
+    <Resource Remove="assets/flags/sy.png" />
+    <Resource Remove="assets/flags/sz.png" />
+    <Resource Remove="assets/flags/tc.png" />
+    <Resource Remove="assets/flags/td.png" />
+    <Resource Remove="assets/flags/tf.png" />
+    <Resource Remove="assets/flags/tg.png" />
+    <Resource Remove="assets/flags/th.png" />
+    <Resource Remove="assets/flags/tj.png" />
+    <Resource Remove="assets/flags/tk.png" />
+    <Resource Remove="assets/flags/tl.png" />
+    <Resource Remove="assets/flags/tm.png" />
+    <Resource Remove="assets/flags/tn.png" />
+    <Resource Remove="assets/flags/to.png" />
+    <Resource Remove="assets/flags/tr.png" />
+    <Resource Remove="assets/flags/tt.png" />
+    <Resource Remove="assets/flags/tv.png" />
+    <Resource Remove="assets/flags/tw.png" />
+    <Resource Remove="assets/flags/tz.png" />
+    <Resource Remove="assets/flags/ua.png" />
+    <Resource Remove="assets/flags/ug.png" />
+    <Resource Remove="assets/flags/um.png" />
+    <Resource Remove="assets/flags/un.png" />
+    <Resource Remove="assets/flags/us.png" />
+    <Resource Remove="assets/flags/uy.png" />
+    <Resource Remove="assets/flags/uz.png" />
+    <Resource Remove="assets/flags/va.png" />
+    <Resource Remove="assets/flags/vc.png" />
+    <Resource Remove="assets/flags/ve.png" />
+    <Resource Remove="assets/flags/vg.png" />
+    <Resource Remove="assets/flags/vi.png" />
+    <Resource Remove="assets/flags/vn.png" />
+    <Resource Remove="assets/flags/vu.png" />
+    <Resource Remove="assets/flags/wf.png" />
+    <Resource Remove="assets/flags/ws.png" />
+    <Resource Remove="assets/flags/xk.png" />
+    <Resource Remove="assets/flags/ye.png" />
+    <Resource Remove="assets/flags/yt.png" />
+    <Resource Remove="assets/flags/za.png" />
+    <Resource Remove="assets/flags/zm.png" />
+    <Resource Remove="assets/flags/zw.png" />
+    <Resource Remove="assets/gpupreview.jpg" />
+    <Resource Remove="assets/softwareicons/anydesk.anydesk.png" />
+    <Resource Remove="assets/softwareicons/cpuid.cpu-z.png" />
+    <Resource Remove="assets/softwareicons/crystaldewworld.crystaldiskinfo.png" />
+    <Resource Remove="assets/softwareicons/crystaldewworld.crystaldiskmark.png" />
+    <Resource Remove="assets/softwareicons/daum.potplayer.png" />
+    <Resource Remove="assets/softwareicons/epicgames.epicgameslauncher.png" />
+    <Resource Remove="assets/softwareicons/techpowerup.gpu-z.png" />
+    <Resource Remove="assets/softwareicons/unikey.unikey.png" />
+    <Resource Remove="assets/sounds/pour.wav" />
+    <Resource Remove="assets/speakerboth.mp3" />
+    <Resource Remove="assets/speakerleft.mp3" />
+    <Resource Remove="assets/speakerright.mp3" />
+    <Resource Remove="assets/splash.en.png" />
+    <Resource Remove="assets/splash.png" />
+    <Resource Include="app.ico" LogicalName="app.ico" />
+    <Resource Include="assets/flags/ad.png" LogicalName="assets/flags/ad.png" />
+    <Resource Include="assets/flags/ae.png" LogicalName="assets/flags/ae.png" />
+    <Resource Include="assets/flags/af.png" LogicalName="assets/flags/af.png" />
+    <Resource Include="assets/flags/ag.png" LogicalName="assets/flags/ag.png" />
+    <Resource Include="assets/flags/ai.png" LogicalName="assets/flags/ai.png" />
+    <Resource Include="assets/flags/al.png" LogicalName="assets/flags/al.png" />
+    <Resource Include="assets/flags/am.png" LogicalName="assets/flags/am.png" />
+    <Resource Include="assets/flags/ao.png" LogicalName="assets/flags/ao.png" />
+    <Resource Include="assets/flags/aq.png" LogicalName="assets/flags/aq.png" />
+    <Resource Include="assets/flags/ar.png" LogicalName="assets/flags/ar.png" />
+    <Resource Include="assets/flags/as.png" LogicalName="assets/flags/as.png" />
+    <Resource Include="assets/flags/at.png" LogicalName="assets/flags/at.png" />
+    <Resource Include="assets/flags/au.png" LogicalName="assets/flags/au.png" />
+    <Resource Include="assets/flags/aw.png" LogicalName="assets/flags/aw.png" />
+    <Resource Include="assets/flags/ax.png" LogicalName="assets/flags/ax.png" />
+    <Resource Include="assets/flags/az.png" LogicalName="assets/flags/az.png" />
+    <Resource Include="assets/flags/ba.png" LogicalName="assets/flags/ba.png" />
+    <Resource Include="assets/flags/bb.png" LogicalName="assets/flags/bb.png" />
+    <Resource Include="assets/flags/bd.png" LogicalName="assets/flags/bd.png" />
+    <Resource Include="assets/flags/be.png" LogicalName="assets/flags/be.png" />
+    <Resource Include="assets/flags/bf.png" LogicalName="assets/flags/bf.png" />
+    <Resource Include="assets/flags/bg.png" LogicalName="assets/flags/bg.png" />
+    <Resource Include="assets/flags/bh.png" LogicalName="assets/flags/bh.png" />
+    <Resource Include="assets/flags/bi.png" LogicalName="assets/flags/bi.png" />
+    <Resource Include="assets/flags/bj.png" LogicalName="assets/flags/bj.png" />
+    <Resource Include="assets/flags/bl.png" LogicalName="assets/flags/bl.png" />
+    <Resource Include="assets/flags/bm.png" LogicalName="assets/flags/bm.png" />
+    <Resource Include="assets/flags/bn.png" LogicalName="assets/flags/bn.png" />
+    <Resource Include="assets/flags/bo.png" LogicalName="assets/flags/bo.png" />
+    <Resource Include="assets/flags/bq.png" LogicalName="assets/flags/bq.png" />
+    <Resource Include="assets/flags/br.png" LogicalName="assets/flags/br.png" />
+    <Resource Include="assets/flags/bs.png" LogicalName="assets/flags/bs.png" />
+    <Resource Include="assets/flags/bt.png" LogicalName="assets/flags/bt.png" />
+    <Resource Include="assets/flags/bv.png" LogicalName="assets/flags/bv.png" />
+    <Resource Include="assets/flags/bw.png" LogicalName="assets/flags/bw.png" />
+    <Resource Include="assets/flags/by.png" LogicalName="assets/flags/by.png" />
+    <Resource Include="assets/flags/bz.png" LogicalName="assets/flags/bz.png" />
+    <Resource Include="assets/flags/ca.png" LogicalName="assets/flags/ca.png" />
+    <Resource Include="assets/flags/cc.png" LogicalName="assets/flags/cc.png" />
+    <Resource Include="assets/flags/cd.png" LogicalName="assets/flags/cd.png" />
+    <Resource Include="assets/flags/cf.png" LogicalName="assets/flags/cf.png" />
+    <Resource Include="assets/flags/cg.png" LogicalName="assets/flags/cg.png" />
+    <Resource Include="assets/flags/ch.png" LogicalName="assets/flags/ch.png" />
+    <Resource Include="assets/flags/ci.png" LogicalName="assets/flags/ci.png" />
+    <Resource Include="assets/flags/ck.png" LogicalName="assets/flags/ck.png" />
+    <Resource Include="assets/flags/cl.png" LogicalName="assets/flags/cl.png" />
+    <Resource Include="assets/flags/cm.png" LogicalName="assets/flags/cm.png" />
+    <Resource Include="assets/flags/cn.png" LogicalName="assets/flags/cn.png" />
+    <Resource Include="assets/flags/co.png" LogicalName="assets/flags/co.png" />
+    <Resource Include="assets/flags/cr.png" LogicalName="assets/flags/cr.png" />
+    <Resource Include="assets/flags/cu.png" LogicalName="assets/flags/cu.png" />
+    <Resource Include="assets/flags/cv.png" LogicalName="assets/flags/cv.png" />
+    <Resource Include="assets/flags/cw.png" LogicalName="assets/flags/cw.png" />
+    <Resource Include="assets/flags/cx.png" LogicalName="assets/flags/cx.png" />
+    <Resource Include="assets/flags/cy.png" LogicalName="assets/flags/cy.png" />
+    <Resource Include="assets/flags/cz.png" LogicalName="assets/flags/cz.png" />
+    <Resource Include="assets/flags/de.png" LogicalName="assets/flags/de.png" />
+    <Resource Include="assets/flags/dj.png" LogicalName="assets/flags/dj.png" />
+    <Resource Include="assets/flags/dk.png" LogicalName="assets/flags/dk.png" />
+    <Resource Include="assets/flags/dm.png" LogicalName="assets/flags/dm.png" />
+    <Resource Include="assets/flags/do.png" LogicalName="assets/flags/do.png" />
+    <Resource Include="assets/flags/dz.png" LogicalName="assets/flags/dz.png" />
+    <Resource Include="assets/flags/ec.png" LogicalName="assets/flags/ec.png" />
+    <Resource Include="assets/flags/ee.png" LogicalName="assets/flags/ee.png" />
+    <Resource Include="assets/flags/eg.png" LogicalName="assets/flags/eg.png" />
+    <Resource Include="assets/flags/eh.png" LogicalName="assets/flags/eh.png" />
+    <Resource Include="assets/flags/er.png" LogicalName="assets/flags/er.png" />
+    <Resource Include="assets/flags/es.png" LogicalName="assets/flags/es.png" />
+    <Resource Include="assets/flags/et.png" LogicalName="assets/flags/et.png" />
+    <Resource Include="assets/flags/eu.png" LogicalName="assets/flags/eu.png" />
+    <Resource Include="assets/flags/fi.png" LogicalName="assets/flags/fi.png" />
+    <Resource Include="assets/flags/fj.png" LogicalName="assets/flags/fj.png" />
+    <Resource Include="assets/flags/fk.png" LogicalName="assets/flags/fk.png" />
+    <Resource Include="assets/flags/fm.png" LogicalName="assets/flags/fm.png" />
+    <Resource Include="assets/flags/fo.png" LogicalName="assets/flags/fo.png" />
+    <Resource Include="assets/flags/fr.png" LogicalName="assets/flags/fr.png" />
+    <Resource Include="assets/flags/ga.png" LogicalName="assets/flags/ga.png" />
+    <Resource Include="assets/flags/gb.png" LogicalName="assets/flags/gb.png" />
+    <Resource Include="assets/flags/gd.png" LogicalName="assets/flags/gd.png" />
+    <Resource Include="assets/flags/ge.png" LogicalName="assets/flags/ge.png" />
+    <Resource Include="assets/flags/gf.png" LogicalName="assets/flags/gf.png" />
+    <Resource Include="assets/flags/gg.png" LogicalName="assets/flags/gg.png" />
+    <Resource Include="assets/flags/gh.png" LogicalName="assets/flags/gh.png" />
+    <Resource Include="assets/flags/gi.png" LogicalName="assets/flags/gi.png" />
+    <Resource Include="assets/flags/gl.png" LogicalName="assets/flags/gl.png" />
+    <Resource Include="assets/flags/gm.png" LogicalName="assets/flags/gm.png" />
+    <Resource Include="assets/flags/gn.png" LogicalName="assets/flags/gn.png" />
+    <Resource Include="assets/flags/gp.png" LogicalName="assets/flags/gp.png" />
+    <Resource Include="assets/flags/gq.png" LogicalName="assets/flags/gq.png" />
+    <Resource Include="assets/flags/gr.png" LogicalName="assets/flags/gr.png" />
+    <Resource Include="assets/flags/gs.png" LogicalName="assets/flags/gs.png" />
+    <Resource Include="assets/flags/gt.png" LogicalName="assets/flags/gt.png" />
+    <Resource Include="assets/flags/gu.png" LogicalName="assets/flags/gu.png" />
+    <Resource Include="assets/flags/gw.png" LogicalName="assets/flags/gw.png" />
+    <Resource Include="assets/flags/gy.png" LogicalName="assets/flags/gy.png" />
+    <Resource Include="assets/flags/hk.png" LogicalName="assets/flags/hk.png" />
+    <Resource Include="assets/flags/hm.png" LogicalName="assets/flags/hm.png" />
+    <Resource Include="assets/flags/hn.png" LogicalName="assets/flags/hn.png" />
+    <Resource Include="assets/flags/hr.png" LogicalName="assets/flags/hr.png" />
+    <Resource Include="assets/flags/ht.png" LogicalName="assets/flags/ht.png" />
+    <Resource Include="assets/flags/hu.png" LogicalName="assets/flags/hu.png" />
+    <Resource Include="assets/flags/id.png" LogicalName="assets/flags/id.png" />
+    <Resource Include="assets/flags/ie.png" LogicalName="assets/flags/ie.png" />
+    <Resource Include="assets/flags/il.png" LogicalName="assets/flags/il.png" />
+    <Resource Include="assets/flags/im.png" LogicalName="assets/flags/im.png" />
+    <Resource Include="assets/flags/in.png" LogicalName="assets/flags/in.png" />
+    <Resource Include="assets/flags/io.png" LogicalName="assets/flags/io.png" />
+    <Resource Include="assets/flags/iq.png" LogicalName="assets/flags/iq.png" />
+    <Resource Include="assets/flags/ir.png" LogicalName="assets/flags/ir.png" />
+    <Resource Include="assets/flags/is.png" LogicalName="assets/flags/is.png" />
+    <Resource Include="assets/flags/it.png" LogicalName="assets/flags/it.png" />
+    <Resource Include="assets/flags/je.png" LogicalName="assets/flags/je.png" />
+    <Resource Include="assets/flags/jm.png" LogicalName="assets/flags/jm.png" />
+    <Resource Include="assets/flags/jo.png" LogicalName="assets/flags/jo.png" />
+    <Resource Include="assets/flags/jp.png" LogicalName="assets/flags/jp.png" />
+    <Resource Include="assets/flags/ke.png" LogicalName="assets/flags/ke.png" />
+    <Resource Include="assets/flags/kg.png" LogicalName="assets/flags/kg.png" />
+    <Resource Include="assets/flags/kh.png" LogicalName="assets/flags/kh.png" />
+    <Resource Include="assets/flags/ki.png" LogicalName="assets/flags/ki.png" />
+    <Resource Include="assets/flags/km.png" LogicalName="assets/flags/km.png" />
+    <Resource Include="assets/flags/kn.png" LogicalName="assets/flags/kn.png" />
+    <Resource Include="assets/flags/kp.png" LogicalName="assets/flags/kp.png" />
+    <Resource Include="assets/flags/kr.png" LogicalName="assets/flags/kr.png" />
+    <Resource Include="assets/flags/kw.png" LogicalName="assets/flags/kw.png" />
+    <Resource Include="assets/flags/ky.png" LogicalName="assets/flags/ky.png" />
+    <Resource Include="assets/flags/kz.png" LogicalName="assets/flags/kz.png" />
+    <Resource Include="assets/flags/la.png" LogicalName="assets/flags/la.png" />
+    <Resource Include="assets/flags/lb.png" LogicalName="assets/flags/lb.png" />
+    <Resource Include="assets/flags/lc.png" LogicalName="assets/flags/lc.png" />
+    <Resource Include="assets/flags/li.png" LogicalName="assets/flags/li.png" />
+    <Resource Include="assets/flags/lk.png" LogicalName="assets/flags/lk.png" />
+    <Resource Include="assets/flags/lr.png" LogicalName="assets/flags/lr.png" />
+    <Resource Include="assets/flags/ls.png" LogicalName="assets/flags/ls.png" />
+    <Resource Include="assets/flags/lt.png" LogicalName="assets/flags/lt.png" />
+    <Resource Include="assets/flags/lu.png" LogicalName="assets/flags/lu.png" />
+    <Resource Include="assets/flags/lv.png" LogicalName="assets/flags/lv.png" />
+    <Resource Include="assets/flags/ly.png" LogicalName="assets/flags/ly.png" />
+    <Resource Include="assets/flags/ma.png" LogicalName="assets/flags/ma.png" />
+    <Resource Include="assets/flags/mc.png" LogicalName="assets/flags/mc.png" />
+    <Resource Include="assets/flags/md.png" LogicalName="assets/flags/md.png" />
+    <Resource Include="assets/flags/me.png" LogicalName="assets/flags/me.png" />
+    <Resource Include="assets/flags/mf.png" LogicalName="assets/flags/mf.png" />
+    <Resource Include="assets/flags/mg.png" LogicalName="assets/flags/mg.png" />
+    <Resource Include="assets/flags/mh.png" LogicalName="assets/flags/mh.png" />
+    <Resource Include="assets/flags/mk.png" LogicalName="assets/flags/mk.png" />
+    <Resource Include="assets/flags/ml.png" LogicalName="assets/flags/ml.png" />
+    <Resource Include="assets/flags/mm.png" LogicalName="assets/flags/mm.png" />
+    <Resource Include="assets/flags/mn.png" LogicalName="assets/flags/mn.png" />
+    <Resource Include="assets/flags/mo.png" LogicalName="assets/flags/mo.png" />
+    <Resource Include="assets/flags/mp.png" LogicalName="assets/flags/mp.png" />
+    <Resource Include="assets/flags/mq.png" LogicalName="assets/flags/mq.png" />
+    <Resource Include="assets/flags/mr.png" LogicalName="assets/flags/mr.png" />
+    <Resource Include="assets/flags/ms.png" LogicalName="assets/flags/ms.png" />
+    <Resource Include="assets/flags/mt.png" LogicalName="assets/flags/mt.png" />
+    <Resource Include="assets/flags/mu.png" LogicalName="assets/flags/mu.png" />
+    <Resource Include="assets/flags/mv.png" LogicalName="assets/flags/mv.png" />
+    <Resource Include="assets/flags/mw.png" LogicalName="assets/flags/mw.png" />
+    <Resource Include="assets/flags/mx.png" LogicalName="assets/flags/mx.png" />
+    <Resource Include="assets/flags/my.png" LogicalName="assets/flags/my.png" />
+    <Resource Include="assets/flags/mz.png" LogicalName="assets/flags/mz.png" />
+    <Resource Include="assets/flags/na.png" LogicalName="assets/flags/na.png" />
+    <Resource Include="assets/flags/nc.png" LogicalName="assets/flags/nc.png" />
+    <Resource Include="assets/flags/ne.png" LogicalName="assets/flags/ne.png" />
+    <Resource Include="assets/flags/nf.png" LogicalName="assets/flags/nf.png" />
+    <Resource Include="assets/flags/ng.png" LogicalName="assets/flags/ng.png" />
+    <Resource Include="assets/flags/ni.png" LogicalName="assets/flags/ni.png" />
+    <Resource Include="assets/flags/nl.png" LogicalName="assets/flags/nl.png" />
+    <Resource Include="assets/flags/no.png" LogicalName="assets/flags/no.png" />
+    <Resource Include="assets/flags/np.png" LogicalName="assets/flags/np.png" />
+    <Resource Include="assets/flags/nr.png" LogicalName="assets/flags/nr.png" />
+    <Resource Include="assets/flags/nu.png" LogicalName="assets/flags/nu.png" />
+    <Resource Include="assets/flags/nz.png" LogicalName="assets/flags/nz.png" />
+    <Resource Include="assets/flags/om.png" LogicalName="assets/flags/om.png" />
+    <Resource Include="assets/flags/pa.png" LogicalName="assets/flags/pa.png" />
+    <Resource Include="assets/flags/pe.png" LogicalName="assets/flags/pe.png" />
+    <Resource Include="assets/flags/pf.png" LogicalName="assets/flags/pf.png" />
+    <Resource Include="assets/flags/pg.png" LogicalName="assets/flags/pg.png" />
+    <Resource Include="assets/flags/ph.png" LogicalName="assets/flags/ph.png" />
+    <Resource Include="assets/flags/pk.png" LogicalName="assets/flags/pk.png" />
+    <Resource Include="assets/flags/pl.png" LogicalName="assets/flags/pl.png" />
+    <Resource Include="assets/flags/pm.png" LogicalName="assets/flags/pm.png" />
+    <Resource Include="assets/flags/pn.png" LogicalName="assets/flags/pn.png" />
+    <Resource Include="assets/flags/pr.png" LogicalName="assets/flags/pr.png" />
+    <Resource Include="assets/flags/ps.png" LogicalName="assets/flags/ps.png" />
+    <Resource Include="assets/flags/pt.png" LogicalName="assets/flags/pt.png" />
+    <Resource Include="assets/flags/pw.png" LogicalName="assets/flags/pw.png" />
+    <Resource Include="assets/flags/py.png" LogicalName="assets/flags/py.png" />
+    <Resource Include="assets/flags/qa.png" LogicalName="assets/flags/qa.png" />
+    <Resource Include="assets/flags/re.png" LogicalName="assets/flags/re.png" />
+    <Resource Include="assets/flags/ro.png" LogicalName="assets/flags/ro.png" />
+    <Resource Include="assets/flags/rs.png" LogicalName="assets/flags/rs.png" />
+    <Resource Include="assets/flags/ru.png" LogicalName="assets/flags/ru.png" />
+    <Resource Include="assets/flags/rw.png" LogicalName="assets/flags/rw.png" />
+    <Resource Include="assets/flags/sa.png" LogicalName="assets/flags/sa.png" />
+    <Resource Include="assets/flags/sb.png" LogicalName="assets/flags/sb.png" />
+    <Resource Include="assets/flags/sc.png" LogicalName="assets/flags/sc.png" />
+    <Resource Include="assets/flags/sd.png" LogicalName="assets/flags/sd.png" />
+    <Resource Include="assets/flags/se.png" LogicalName="assets/flags/se.png" />
+    <Resource Include="assets/flags/sg.png" LogicalName="assets/flags/sg.png" />
+    <Resource Include="assets/flags/sh.png" LogicalName="assets/flags/sh.png" />
+    <Resource Include="assets/flags/si.png" LogicalName="assets/flags/si.png" />
+    <Resource Include="assets/flags/sj.png" LogicalName="assets/flags/sj.png" />
+    <Resource Include="assets/flags/sk.png" LogicalName="assets/flags/sk.png" />
+    <Resource Include="assets/flags/sl.png" LogicalName="assets/flags/sl.png" />
+    <Resource Include="assets/flags/sm.png" LogicalName="assets/flags/sm.png" />
+    <Resource Include="assets/flags/sn.png" LogicalName="assets/flags/sn.png" />
+    <Resource Include="assets/flags/so.png" LogicalName="assets/flags/so.png" />
+    <Resource Include="assets/flags/sr.png" LogicalName="assets/flags/sr.png" />
+    <Resource Include="assets/flags/ss.png" LogicalName="assets/flags/ss.png" />
+    <Resource Include="assets/flags/st.png" LogicalName="assets/flags/st.png" />
+    <Resource Include="assets/flags/sv.png" LogicalName="assets/flags/sv.png" />
+    <Resource Include="assets/flags/sx.png" LogicalName="assets/flags/sx.png" />
+    <Resource Include="assets/flags/sy.png" LogicalName="assets/flags/sy.png" />
+    <Resource Include="assets/flags/sz.png" LogicalName="assets/flags/sz.png" />
+    <Resource Include="assets/flags/tc.png" LogicalName="assets/flags/tc.png" />
+    <Resource Include="assets/flags/td.png" LogicalName="assets/flags/td.png" />
+    <Resource Include="assets/flags/tf.png" LogicalName="assets/flags/tf.png" />
+    <Resource Include="assets/flags/tg.png" LogicalName="assets/flags/tg.png" />
+    <Resource Include="assets/flags/th.png" LogicalName="assets/flags/th.png" />
+    <Resource Include="assets/flags/tj.png" LogicalName="assets/flags/tj.png" />
+    <Resource Include="assets/flags/tk.png" LogicalName="assets/flags/tk.png" />
+    <Resource Include="assets/flags/tl.png" LogicalName="assets/flags/tl.png" />
+    <Resource Include="assets/flags/tm.png" LogicalName="assets/flags/tm.png" />
+    <Resource Include="assets/flags/tn.png" LogicalName="assets/flags/tn.png" />
+    <Resource Include="assets/flags/to.png" LogicalName="assets/flags/to.png" />
+    <Resource Include="assets/flags/tr.png" LogicalName="assets/flags/tr.png" />
+    <Resource Include="assets/flags/tt.png" LogicalName="assets/flags/tt.png" />
+    <Resource Include="assets/flags/tv.png" LogicalName="assets/flags/tv.png" />
+    <Resource Include="assets/flags/tw.png" LogicalName="assets/flags/tw.png" />
+    <Resource Include="assets/flags/tz.png" LogicalName="assets/flags/tz.png" />
+    <Resource Include="assets/flags/ua.png" LogicalName="assets/flags/ua.png" />
+    <Resource Include="assets/flags/ug.png" LogicalName="assets/flags/ug.png" />
+    <Resource Include="assets/flags/um.png" LogicalName="assets/flags/um.png" />
+    <Resource Include="assets/flags/un.png" LogicalName="assets/flags/un.png" />
+    <Resource Include="assets/flags/us.png" LogicalName="assets/flags/us.png" />
+    <Resource Include="assets/flags/uy.png" LogicalName="assets/flags/uy.png" />
+    <Resource Include="assets/flags/uz.png" LogicalName="assets/flags/uz.png" />
+    <Resource Include="assets/flags/va.png" LogicalName="assets/flags/va.png" />
+    <Resource Include="assets/flags/vc.png" LogicalName="assets/flags/vc.png" />
+    <Resource Include="assets/flags/ve.png" LogicalName="assets/flags/ve.png" />
+    <Resource Include="assets/flags/vg.png" LogicalName="assets/flags/vg.png" />
+    <Resource Include="assets/flags/vi.png" LogicalName="assets/flags/vi.png" />
+    <Resource Include="assets/flags/vn.png" LogicalName="assets/flags/vn.png" />
+    <Resource Include="assets/flags/vu.png" LogicalName="assets/flags/vu.png" />
+    <Resource Include="assets/flags/wf.png" LogicalName="assets/flags/wf.png" />
+    <Resource Include="assets/flags/ws.png" LogicalName="assets/flags/ws.png" />
+    <Resource Include="assets/flags/xk.png" LogicalName="assets/flags/xk.png" />
+    <Resource Include="assets/flags/ye.png" LogicalName="assets/flags/ye.png" />
+    <Resource Include="assets/flags/yt.png" LogicalName="assets/flags/yt.png" />
+    <Resource Include="assets/flags/za.png" LogicalName="assets/flags/za.png" />
+    <Resource Include="assets/flags/zm.png" LogicalName="assets/flags/zm.png" />
+    <Resource Include="assets/flags/zw.png" LogicalName="assets/flags/zw.png" />
+    <Resource Include="assets/gpupreview.jpg" LogicalName="assets/gpupreview.jpg" />
+    <Resource Include="assets/softwareicons/anydesk.anydesk.png" LogicalName="assets/softwareicons/anydesk.anydesk.png" />
+    <Resource Include="assets/softwareicons/cpuid.cpu-z.png" LogicalName="assets/softwareicons/cpuid.cpu-z.png" />
+    <Resource Include="assets/softwareicons/crystaldewworld.crystaldiskinfo.png" LogicalName="assets/softwareicons/crystaldewworld.crystaldiskinfo.png" />
+    <Resource Include="assets/softwareicons/crystaldewworld.crystaldiskmark.png" LogicalName="assets/softwareicons/crystaldewworld.crystaldiskmark.png" />
+    <Resource Include="assets/softwareicons/daum.potplayer.png" LogicalName="assets/softwareicons/daum.potplayer.png" />
+    <Resource Include="assets/softwareicons/epicgames.epicgameslauncher.png" LogicalName="assets/softwareicons/epicgames.epicgameslauncher.png" />
+    <Resource Include="assets/softwareicons/techpowerup.gpu-z.png" LogicalName="assets/softwareicons/techpowerup.gpu-z.png" />
+    <Resource Include="assets/softwareicons/unikey.unikey.png" LogicalName="assets/softwareicons/unikey.unikey.png" />
+    <Resource Include="assets/sounds/pour.wav" LogicalName="assets/sounds/pour.wav" />
+    <Resource Include="assets/speakerboth.mp3" LogicalName="assets/speakerboth.mp3" />
+    <Resource Include="assets/speakerleft.mp3" LogicalName="assets/speakerleft.mp3" />
+    <Resource Include="assets/speakerright.mp3" LogicalName="assets/speakerright.mp3" />
+    <Resource Include="assets/splash.en.png" LogicalName="assets/splash.en.png" />
+    <Resource Include="assets/splash.png" LogicalName="assets/splash.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Extensions">
+      <HintPath>libs/System.Windows.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Wpf">
+      <HintPath>libs/Microsoft.Web.WebView2.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>libs/Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management">
+      <HintPath>libs/System.Management.dll</HintPath>
+    </Reference>
+    <Reference Include="CA05.Licensing">
+      <HintPath>libs/CA05.Licensing.dll</HintPath>
+    </Reference>
+    <Reference Include="Wpf.Ui">
+      <HintPath>libs/Wpf.Ui.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing.Common">
+      <HintPath>libs/System.Drawing.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Windows.SDK.NET">
+      <HintPath>libs/Microsoft.Windows.SDK.NET.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Diagnostics.PerformanceCounter">
+      <HintPath>libs/System.Diagnostics.PerformanceCounter.dll</HintPath>
+    </Reference>
+    <Reference Include="lunar">
+      <HintPath>libs/lunar.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Win32.SystemEvents">
+      <HintPath>libs/Microsoft.Win32.SystemEvents.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Printing">
+      <HintPath>libs/System.Printing.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Diagnostics.EventLog">
+      <HintPath>libs/System.Diagnostics.EventLog.dll</HintPath>
+    </Reference>
+    <Reference Include="LibreHardwareMonitorLib">
+      <HintPath>libs/LibreHardwareMonitorLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Accessibility">
+      <HintPath>libs/Accessibility.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ML.OnnxRuntime">
+      <HintPath>libs/Microsoft.ML.OnnxRuntime.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ML.Tokenizers">
+      <HintPath>libs/Microsoft.ML.Tokenizers.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpVectors.Rendering.Wpf">
+      <HintPath>libs/SharpVectors.Rendering.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpVectors.Converters.Wpf">
+      <HintPath>libs/SharpVectors.Converters.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="DiskInfoToolkit">
+      <HintPath>libs/DiskInfoToolkit.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows.Forms.Primitives">
+      <HintPath>libs/System.Windows.Forms.Primitives.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

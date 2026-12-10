@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SysInfoWpf.Services.CustomTrayDockWindow" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:svc="clr-namespace:SysInfoWpf.Services" Title="CA05 Tray Dock" WindowStyle="None" AllowsTransparency="True" Background="#00FFFFFF" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False" SizeToContent="WidthAndHeight" MaxWidth="320" WindowStartupLocation="Manual" Left="-20000" Top="-20000" SnapsToDevicePixels="True" UseLayoutRounding="True">
+  <Border Name="Root" Focusable="False" Background="#01000000" SnapsToDevicePixels="True" UseLayoutRounding="True">
+    <StackPanel Name="Stack" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+      <svc:NetSpeedBadge x:Name="NetBadge" Visibility="Collapsed" VerticalAlignment="Center" ToolTipService.Placement="Top" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="30000" />
+      <Border Name="Spacer" Width="4" Visibility="Collapsed" />
+      <svc:BatteryBadge x:Name="BatBadge" Visibility="Collapsed" VerticalAlignment="Center" ToolTipService.Placement="Top" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="30000" />
+    </StackPanel>
+  </Border>
+</Window>
