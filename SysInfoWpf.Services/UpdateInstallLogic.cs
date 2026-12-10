@@ -102,6 +102,15 @@ public static class UpdateInstallLogic
 
 	public static bool IsTrustedBrowserLink(string url)
 	{
+		if (!Uri.TryCreate((url ?? "").Trim(), UriKind.Absolute, out Uri result) || result.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(result.UserInfo))
+		{
+			return false;
+		}
+		string text = result.IdnHost.TrimEnd('.').ToLowerInvariant();
+		if (text == "github.com")
+		{
+			return result.AbsolutePath.StartsWith("/nguyenchicong035/CA05-V2", StringComparison.OrdinalIgnoreCase);
+		}
 		return false;
 	}
 

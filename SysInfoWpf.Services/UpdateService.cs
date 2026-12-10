@@ -12,6 +12,8 @@ using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32;
@@ -44,6 +46,16 @@ public sealed class UpdateService
 	private static int _silentBusy;
 
 	private static long _silentNextTry;
+
+	public const string GitHubRepo = "nguyenchicong035/CA05-V2";
+
+	private const string GitHubReleasesUrl = "https://api.github.com/repos/nguyenchicong035/CA05-V2/releases?per_page=20";
+
+	private const string GitHubAssemblyInfoUrl = "https://raw.githubusercontent.com/nguyenchicong035/CA05-V2/main/Properties/AssemblyInfo.cs";
+
+	private static int _ghBusy;
+
+	private static long _ghLastTick;
 
 	public const string PostUpdateArg = "--post-update";
 
@@ -130,7 +142,7 @@ public sealed class UpdateService
 			{
 				UserAgent = 
 				{
-					new ProductInfoHeaderValue("HNQA-LapTest", AppTelemetryService.AppVersion())
+					new ProductInfoHeaderValue("CA05-MoRong", AppTelemetryService.AppVersion())
 				}
 			}
 		};
@@ -138,10 +150,6 @@ public sealed class UpdateService
 
 	public static void OnRemoteUpdate(RemoteUpdateInfo u)
 	{
-		if (true)
-		{
-			return;
-		}
 		try
 		{
 			if (!IsActionable(u))
@@ -283,7 +291,302 @@ public sealed class UpdateService
 		{
 			return false;
 		}
-		return Version.TryParse(s.Trim().TrimStart(new char[2] { 'v', 'V' }), out v);
+		Match match = Regex.Match(s.Trim(), "^[vV]?(\\d+(?:\\.\\d+){1,3})");
+		if (!match.Success)
+		{
+			return false;
+		}
+		return Version.TryParse(match.Groups[1].Value, out v);
+	}
+
+	public static async Task CheckGitHubInBackground(CancellationToken ct = default)
+	{
+		try
+		{
+			long tick = Environment.TickCount64;
+			long prev = Interlocked.Read(in _ghLastTick);
+			if (prev != 0 && tick - prev < 300000)
+			{
+				return;
+			}
+			await CheckGitHubAsync(force: false, ct).ConfigureAwait(continueOnCapturedContext: false);
+		}
+		catch (Exception ex)
+		{
+			Diag.Silent("Update.CheckGitHubBg", ex);
+		}
+	}
+
+	public static async Task<(bool Ok, RemoteUpdateInfo Info, string Error)> CheckGitHubAsync(bool force = false, CancellationToken ct = default)
+	{
+		if (Interlocked.Exchange(ref _ghBusy, 1) != 0)
+		{
+			return (false, AppTelemetryService.Current?.Update, L("Đang kiểm tra cập nhật...", "Already checking for updates..."));
+		}
+		try
+		{
+			Interlocked.Exchange(ref _ghLastTick, Environment.TickCount64);
+			if (!TryParseVersion(AppTelemetryService.AppVersion(), out var curVer))
+			{
+				curVer = new Version(3, 0, 2);
+			}
+			Version curNorm = Normalize(curVer);
+
+			Version bestRelVer = null;
+			string bestTag = null;
+			string bestHtmlUrl = null;
+			string bestBody = null;
+			string bestAssetUrl = null;
+			string bestAssetName = null;
+			string bestShaAssetUrl = null;
+			string bestDigestSha = null;
+			string err = null;
+			bool gotAny = false;
+
+			try
+			{
+				using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, GitHubReleasesUrl);
+				req.Headers.Accept.ParseAdd("application/vnd.github+json");
+				using HttpResponseMessage resp = await Http.SendAsync(req, ct).ConfigureAwait(continueOnCapturedContext: false);
+				if (resp.IsSuccessStatusCode)
+				{
+					gotAny = true;
+					string json = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(continueOnCapturedContext: false);
+					using JsonDocument doc = JsonDocument.Parse(json);
+					if (doc.RootElement.ValueKind == JsonValueKind.Array)
+					{
+						foreach (JsonElement rel in doc.RootElement.EnumerateArray())
+						{
+							if (rel.TryGetProperty("draft", out var d) && d.ValueKind == JsonValueKind.True)
+							{
+								continue;
+							}
+							if (rel.TryGetProperty("prerelease", out var pr) && pr.ValueKind == JsonValueKind.True)
+							{
+								continue;
+							}
+							string tag = rel.TryGetProperty("tag_name", out var tn) ? tn.GetString() : "";
+							if (!TryParseVersion(tag, out var rv))
+							{
+								continue;
+							}
+							Version rvNorm = Normalize(rv);
+							if (bestRelVer != null && rvNorm <= bestRelVer)
+							{
+								continue;
+							}
+							bestRelVer = rvNorm;
+							bestTag = tag.Trim().TrimStart('v', 'V');
+							bestHtmlUrl = rel.TryGetProperty("html_url", out var hu) ? hu.GetString() : "";
+							bestBody = rel.TryGetProperty("body", out var bd) ? bd.GetString() : "";
+							bestAssetUrl = null;
+							bestAssetName = null;
+							bestShaAssetUrl = null;
+							bestDigestSha = null;
+							if (rel.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+							{
+								string fallbackAssetUrl = null;
+								string fallbackAssetName = null;
+								string fallbackDigest = null;
+								Dictionary<string, string> shaFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+								foreach (JsonElement asset in assets.EnumerateArray())
+								{
+									string aname = asset.TryGetProperty("name", out var nm) ? (nm.GetString() ?? "") : "";
+									string aurl = asset.TryGetProperty("browser_download_url", out var du) ? (du.GetString() ?? "") : "";
+									if (string.IsNullOrEmpty(aname) || string.IsNullOrEmpty(aurl))
+									{
+										continue;
+									}
+									if (aname.EndsWith(".sha256", StringComparison.OrdinalIgnoreCase) || aname.EndsWith(".sha256.txt", StringComparison.OrdinalIgnoreCase))
+									{
+										shaFiles[aname] = aurl;
+										continue;
+									}
+									if (aname.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || aname.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+									{
+										string adig = "";
+										if (asset.TryGetProperty("digest", out var dg) && dg.ValueKind == JsonValueKind.String)
+										{
+											string rawDg = dg.GetString() ?? "";
+											if (rawDg.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+											{
+												adig = rawDg.Substring(7).Trim();
+											}
+										}
+										bool preferred = aname.Contains("CA05", StringComparison.OrdinalIgnoreCase);
+										if (preferred && bestAssetUrl == null)
+										{
+											bestAssetUrl = aurl;
+											bestAssetName = aname;
+											bestDigestSha = adig;
+										}
+										else if (fallbackAssetUrl == null)
+										{
+											fallbackAssetUrl = aurl;
+											fallbackAssetName = aname;
+											fallbackDigest = adig;
+										}
+									}
+								}
+								if (bestAssetUrl == null)
+								{
+									bestAssetUrl = fallbackAssetUrl;
+									bestAssetName = fallbackAssetName;
+									bestDigestSha = fallbackDigest;
+								}
+								if (!string.IsNullOrEmpty(bestAssetName))
+								{
+									if (shaFiles.TryGetValue(bestAssetName + ".sha256", out var su) || shaFiles.TryGetValue(bestAssetName + ".sha256.txt", out su))
+									{
+										bestShaAssetUrl = su;
+									}
+								}
+							}
+						}
+					}
+				}
+				else
+				{
+					err = "GitHub HTTP " + (int)resp.StatusCode;
+				}
+			}
+			catch (Exception ex)
+			{
+				err = Diag.Reason(ex);
+			}
+
+			Version mainVer = null;
+			string mainVerStr = null;
+			try
+			{
+				using HttpRequestMessage reqRaw = new HttpRequestMessage(HttpMethod.Get, GitHubAssemblyInfoUrl);
+				using HttpResponseMessage respRaw = await Http.SendAsync(reqRaw, ct).ConfigureAwait(continueOnCapturedContext: false);
+				if (respRaw.IsSuccessStatusCode)
+				{
+					gotAny = true;
+					string rawText = await respRaw.Content.ReadAsStringAsync(ct).ConfigureAwait(continueOnCapturedContext: false);
+					Match mInfo = Regex.Match(rawText, @"AssemblyInformationalVersion\(""([^""]+)""\)");
+					if (!mInfo.Success)
+					{
+						mInfo = Regex.Match(rawText, @"AssemblyVersion\(""([^""]+)""\)");
+					}
+					if (mInfo.Success && TryParseVersion(mInfo.Groups[1].Value, out var mv))
+					{
+						mainVer = Normalize(mv);
+						mainVerStr = mInfo.Groups[1].Value.Trim().TrimStart('v', 'V');
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				if (err == null)
+				{
+					err = Diag.Reason(ex);
+				}
+			}
+
+			if (!gotAny)
+			{
+				return (false, AppTelemetryService.Current?.Update, err ?? L("Không kết nối được GitHub.", "Could not reach GitHub."));
+			}
+
+			RemoteUpdateInfo info = new RemoteUpdateInfo();
+			bool relNewer = bestRelVer != null && bestRelVer > curNorm;
+			bool mainNewer = mainVer != null && mainVer > curNorm;
+
+			if (relNewer && (mainVer == null || bestRelVer >= mainVer))
+			{
+				string sha256 = "";
+				if (!string.IsNullOrEmpty(bestDigestSha) && NormalizeSha(bestDigestSha).Length == 64 && IsHex(NormalizeSha(bestDigestSha)))
+				{
+					sha256 = NormalizeSha(bestDigestSha);
+				}
+				if (sha256.Length == 0 && !string.IsNullOrEmpty(bestBody))
+				{
+					Match sm = Regex.Match(bestBody, @"SHA-?256\s*[:=]\s*([0-9a-fA-F]{64})");
+					if (sm.Success)
+					{
+						sha256 = sm.Groups[1].Value.ToLowerInvariant();
+					}
+				}
+				if (sha256.Length == 0 && !string.IsNullOrEmpty(bestShaAssetUrl))
+				{
+					try
+					{
+						string shaText = await Http.GetStringAsync(bestShaAssetUrl, ct).ConfigureAwait(continueOnCapturedContext: false);
+						Match sm2 = Regex.Match(shaText ?? "", @"\b([0-9a-fA-F]{64})\b");
+						if (sm2.Success)
+						{
+							sha256 = sm2.Groups[1].Value.ToLowerInvariant();
+						}
+					}
+					catch (Exception ex)
+					{
+						Diag.Silent("Update.FetchSha", ex);
+					}
+				}
+
+				info.HasUpdate = true;
+				info.LatestVersion = bestTag;
+				info.Changelog = string.IsNullOrWhiteSpace(bestBody)
+					? L("Phiên bản mới v" + bestTag + " trên GitHub (" + GitHubRepo + ").", "New release v" + bestTag + " on GitHub (" + GitHubRepo + ").")
+					: bestBody.Trim();
+
+				if (!string.IsNullOrEmpty(bestAssetUrl) && sha256.Length == 64)
+				{
+					bool isSetup = bestAssetName != null && bestAssetName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && bestAssetName.Contains("setup", StringComparison.OrdinalIgnoreCase);
+					info.PackageType = isSetup ? "installer_run" : "portable_swap";
+					info.DownloadUrl = bestAssetUrl;
+					info.Sha256 = sha256;
+					info.CheckSha256 = true;
+					info.SilentDownload = false;
+				}
+				else
+				{
+					info.PackageType = "browser_link";
+					info.DownloadUrl = string.IsNullOrEmpty(bestHtmlUrl) ? ("https://github.com/" + GitHubRepo + "/releases") : bestHtmlUrl;
+					info.CheckSha256 = false;
+				}
+			}
+			else if (mainNewer)
+			{
+				info.HasUpdate = true;
+				info.LatestVersion = mainVerStr;
+				info.PackageType = "browser_link";
+				info.DownloadUrl = "https://github.com/" + GitHubRepo + "/releases";
+				info.CheckSha256 = false;
+				info.Changelog = L("Đã phát hiện phiên bản mới v" + mainVerStr + " trên kho GitHub " + GitHubRepo + ".", "New version v" + mainVerStr + " detected on GitHub repository " + GitHubRepo + ".");
+			}
+			else
+			{
+				string shownVer = AppTelemetryService.AppVersion();
+				if (bestRelVer != null && bestRelVer >= curNorm)
+				{
+					shownVer = bestTag;
+				}
+				else if (mainVer != null && mainVer >= curNorm)
+				{
+					shownVer = mainVerStr;
+				}
+				info.HasUpdate = false;
+				info.LatestVersion = shownVer;
+				info.Changelog = !string.IsNullOrWhiteSpace(bestBody)
+					? bestBody.Trim()
+					: L("Đang đồng bộ từ kho GitHub: https://github.com/" + GitHubRepo, "Synced with GitHub repository: https://github.com/" + GitHubRepo);
+			}
+
+			AppTelemetryService.PublishGitHubUpdate(info);
+			return (true, info, null);
+		}
+		catch (Exception ex)
+		{
+			Diag.Silent("Update.CheckGitHub", ex);
+			return (false, AppTelemetryService.Current?.Update, Diag.Reason(ex));
+		}
+		finally
+		{
+			Interlocked.Exchange(ref _ghBusy, 0);
+		}
 	}
 
 	private static Version Normalize(Version v)

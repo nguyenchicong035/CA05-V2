@@ -934,9 +934,9 @@ public partial class SettingsWindow : Window, IComponentConnector
 				}
 			}
 		};
-		if (AppTelemetryService.GetLegal() == null)
+		if (AppTelemetryService.Current == null)
 		{
-			AppTelemetryService.SyncNow();
+			_ = CheckGitHubFromSettingsAsync(manual: false);
 		}
 	}
 
@@ -1531,12 +1531,35 @@ public partial class SettingsWindow : Window, IComponentConnector
 	{
 		if (!_checking && !_busy)
 		{
-			_checking = true;
-			_notice = null;
-			RefreshUpdateUi();
-			_checkTimer.Stop();
-			_checkTimer.Start();
-			AppTelemetryService.SyncNow();
+			_ = CheckGitHubFromSettingsAsync(manual: true);
+		}
+	}
+
+	private async Task CheckGitHubFromSettingsAsync(bool manual)
+	{
+		if (_checking || _busy)
+		{
+			return;
+		}
+		_checking = true;
+		_notice = null;
+		RefreshUpdateUi();
+		_checkTimer.Stop();
+		_checkTimer.Start();
+		try
+		{
+			var (ok, _, err) = await UpdateService.CheckGitHubAsync(force: manual, ct: _cts.Token);
+			if (!ok && IsLoaded)
+			{
+				_checking = false;
+				_checkTimer.Stop();
+				_notice = string.IsNullOrWhiteSpace(err) ? Tr("set.update.offline") : (Tr("set.update.offline") + " (" + err + ")");
+				RefreshUpdateUi();
+			}
+		}
+		catch (Exception ex)
+		{
+			Diag.Silent("SettingsWindow.CheckGitHub", ex);
 		}
 	}
 

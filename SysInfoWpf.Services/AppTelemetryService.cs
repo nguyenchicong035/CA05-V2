@@ -898,7 +898,20 @@ public static class AppTelemetryService
 			});
 			Task.Run(() => LoopAsync(ct));
 			Task.Run(() => FastLoopAsync(ct));
+			if (AppSettings.AutoCheckUpdates)
+			{
+				Task.Run(() => UpdateService.CheckGitHubInBackground(ct));
+			}
 		}
+	}
+
+	public static void PublishGitHubUpdate(RemoteUpdateInfo update)
+	{
+		RemoteConfig remoteConfig = Current ?? new RemoteConfig();
+		remoteConfig.Update = update ?? new RemoteUpdateInfo();
+		Current = remoteConfig;
+		UpdateService.OnRemoteUpdate(remoteConfig.Update);
+		Raise(ConfigReceived, remoteConfig, "Telemetry.GitHubUpdate");
 	}
 
 	public static void CheckNow()
