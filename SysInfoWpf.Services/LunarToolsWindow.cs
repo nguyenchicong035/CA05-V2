@@ -723,25 +723,9 @@ public sealed class LunarToolsWindow : Window
 		};
 		border.SetResourceReference(Border.BackgroundProperty, "LineBrush");
 		stackPanel.Children.Add(border);
-		stackPanel.Children.Add(Tb("CA05 " + ver, 12.5, bold: true, "TextMutedBrush"));
+		stackPanel.Children.Add(Tb("CA05 - Mở Rộng " + ver, 12.5, bold: true, "TextMutedBrush"));
 		stackPanel.Children.Add(Tb(L("Tác giả: Nguyễn Chí Công", "By Nguyễn Chí Công"), 12.5, bold: false, "TextBrush", new Thickness(0.0, 2.0, 0.0, 0.0)));
-		TextBlock site = Tb("hoangngocquanganh.com ↗", 12.5, bold: true, "AccentBrush", new Thickness(0.0, 2.0, 0.0, 0.0));
-		site.Cursor = Cursors.Hand;
-		site.ToolTip = L("Mở trang web CA05", "Open the CA05 website");
-		site.MouseEnter += (object s, MouseEventArgs e) =>
-		{
-			site.TextDecorations = TextDecorations.Underline;
-		};
-		site.MouseLeave += (object s, MouseEventArgs e) =>
-		{
-			site.TextDecorations = null;
-		};
-		site.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
-		{
-			OpenUri("https://hoangngocquanganh.com/");
-		};
-		stackPanel.Children.Add(site);
-		Button button = Btn(L("Mở CA05", "Open CA05"), OpenMainApp, primary: true);
+		Button button = Btn(L("Mở CA05 - Mở Rộng", "Open CA05 - Extended"), OpenMainApp, primary: true);
 		button.HorizontalAlignment = HorizontalAlignment.Stretch;
 		button.Margin = new Thickness(-6.0, 12.0, 0.0, 0.0);
 		button.ToolTip = L("Mở cửa sổ chính CA05 (kiểm tra máy, công cụ, cài đặt)", "Open the main CA05 window (checks, tools, settings)");

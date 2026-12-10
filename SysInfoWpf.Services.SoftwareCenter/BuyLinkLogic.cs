@@ -6,7 +6,7 @@ namespace SysInfoWpf.Services.SoftwareCenter;
 
 public static class BuyLinkLogic
 {
-	public const string Prefix = "https://hoangngocquanganh.com/qa98/go.php?s=";
+	public const string Prefix = "";
 
 	public const string DefaultVi = "Mua bản quyền";
 
@@ -20,15 +20,6 @@ public static class BuyLinkLogic
 
 	public static bool IsAllowedUrl(string url)
 	{
-		if (string.IsNullOrEmpty(url) || !url.StartsWith("https://hoangngocquanganh.com/qa98/go.php?s=", StringComparison.Ordinal))
-		{
-			return false;
-		}
-		string text = url.Substring("https://hoangngocquanganh.com/qa98/go.php?s=".Length);
-		if (text.Length <= 64)
-		{
-			return SlugRe.IsMatch(text);
-		}
 		return false;
 	}
 

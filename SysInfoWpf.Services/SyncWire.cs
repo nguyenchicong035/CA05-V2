@@ -100,13 +100,7 @@ public static class SyncWire
 		{
 			return null;
 		}
-		return "dl:" + text + ":" + host switch
-		{
-			"dl3.hoangngocquanganh.com" => "t3", 
-			"dl2.hoangngocquanganh.com" => "b2", 
-			"dl.hoangngocquanganh.com" => "r2", 
-			_ => "vendor", 
-		};
+		return "dl:" + text + ":vendor";
 	}
 
 	public static string FeatureEvent(string key)

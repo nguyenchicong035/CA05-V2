@@ -15,7 +15,7 @@ namespace SysInfoWpf.Services.Printers;
 
 public static class PrinterDriverCatalogService
 {
-	public const string CatalogUrl = "https://hoangngocquanganh.com/qa98/api/v1/printers/catalog.php";
+	public const string CatalogUrl = "";
 
 	private static readonly HttpClient Http = new HttpClient(new HttpClientHandler
 	{
@@ -43,16 +43,19 @@ public static class PrinterDriverCatalogService
 		string err = "";
 		try
 		{
-			using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, "https://hoangngocquanganh.com/qa98/api/v1/printers/catalog.php");
-			req.Headers.UserAgent.ParseAdd("CA05-Printers/1");
-			using HttpResponseMessage resp = await Http.SendAsync(req).ConfigureAwait(continueOnCapturedContext: false);
-			if (resp.IsSuccessStatusCode)
+			if (!string.IsNullOrEmpty(CatalogUrl))
 			{
-				fetched = await resp.Content.ReadAsStringAsync().ConfigureAwait(continueOnCapturedContext: false);
-			}
-			else
-			{
-				err = "HTTP " + (int)resp.StatusCode;
+				using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, CatalogUrl);
+				req.Headers.UserAgent.ParseAdd("CA05-Printers/1");
+				using HttpResponseMessage resp = await Http.SendAsync(req).ConfigureAwait(continueOnCapturedContext: false);
+				if (resp.IsSuccessStatusCode)
+				{
+					fetched = await resp.Content.ReadAsStringAsync().ConfigureAwait(continueOnCapturedContext: false);
+				}
+				else
+				{
+					err = "HTTP " + (int)resp.StatusCode;
+				}
 			}
 		}
 		catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException || ex is IOException)

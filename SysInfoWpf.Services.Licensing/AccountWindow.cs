@@ -1196,26 +1196,8 @@ public sealed class AccountWindow : Window
 		_body.Content = grid;
 	}
 
-	internal static async void OpenPortal(string to)
+	internal static void OpenPortal(string to)
 	{
-		string url = "https://hoangngocquanganh.com/qa98/portal/go.php?to=" + Uri.EscapeDataString(to);
-		try
-		{
-			PrefsSyncService current = PrefsSyncService.Current;
-			if (current != null)
-			{
-				string text = await current.WebLoginCodeAsync().ConfigureAwait(continueOnCapturedContext: true);
-				if (text.Length > 0)
-				{
-					url = url + "&c=" + text;
-				}
-			}
-		}
-		catch (Exception ex)
-		{
-			Diag.Silent("AccountWindow.OpenPortal", ex);
-		}
-		AppTelemetryService.OpenUrl(url);
 	}
 
 	private void SetWide(bool wide)

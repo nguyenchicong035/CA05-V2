@@ -109,7 +109,7 @@ public static class AppTelemetryService
 		public long DueTick;
 	}
 
-	public const string CrashUrl = "https://hoangngocquanganh.com/qa98/api/v1/crash.php";
+	public const string CrashUrl = "";
 
 	private static int _crashBusy;
 
@@ -121,11 +121,11 @@ public static class AppTelemetryService
 
 	private static readonly Dictionary<string, int> _crashRejects;
 
-	public const string SyncUrl = "https://hoangngocquanganh.com/qa98/api/v1/sync.php";
+	public const string SyncUrl = "";
 
-	public const string FastUrl = "https://hoangngocquanganh.com/qa98/api/v1/config_fast.php";
+	public const string FastUrl = "";
 
-	public const string GpuSpecsUrl = "https://hoangngocquanganh.com/qa98/api/v1/gpu_specs.php";
+	public const string GpuSpecsUrl = "";
 
 	private static readonly string[] LegacyBrandNames;
 
@@ -249,7 +249,7 @@ public static class AppTelemetryService
 
 	private static int _winHooked;
 
-	public const string FeedbackUrl = "https://hoangngocquanganh.com/qa98/api/v1/feedback.php";
+	public const string FeedbackUrl = "";
 
 	public const int FeedbackCooldownSec = 60;
 
@@ -281,7 +281,7 @@ public static class AppTelemetryService
 
 	public const int FeedbackImageMaxTotal = 4194304;
 
-	public const string HwDbUrl = "https://hoangngocquanganh.com/qa98/api/v1/hwdb.php";
+	public const string HwDbUrl = "";
 
 	private static readonly string[] HwDbNames;
 
@@ -375,7 +375,7 @@ public static class AppTelemetryService
 
 	private const long PanelRevalidateMinGapMs = 600000L;
 
-	public const string SoftwareFeedbackUrl = "https://hoangngocquanganh.com/qa98/api/v1/software/feedback.php";
+	public const string SoftwareFeedbackUrl = "";
 
 	private const int SoftwareFeedbackTimeoutMs = 10000;
 
@@ -616,8 +616,12 @@ public static class AppTelemetryService
 
 	private static async Task<bool> SendCrashBatchAsync(string ver, List<(string Path, Dictionary<string, object> Item)> batch, CancellationToken ct)
 	{
+		if (string.IsNullOrEmpty(CrashUrl))
+		{
+			return false;
+		}
 		string content = BuildCrashPayload(ver, batch.Select(((string Path, Dictionary<string, object> Item) b) => b.Item).ToList());
-		using HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Post, "https://hoangngocquanganh.com/qa98/api/v1/crash.php")
+		using HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Post, CrashUrl)
 		{
 			Content = new StringContent(content, Encoding.UTF8, "application/json")
 		});
@@ -1136,6 +1140,10 @@ public static class AppTelemetryService
 
 	private static async Task<bool> SyncGpuSpecsAsync(CancellationToken ct)
 	{
+		if (string.IsNullOrEmpty(GpuSpecsUrl))
+		{
+			return false;
+		}
 		string current = GpuSpecsDb.JsonSourcePath;
 		string etag = null;
 		string lastMod = null;
@@ -1222,7 +1230,7 @@ public static class AppTelemetryService
 					{
 						long.TryParse(text2.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out result);
 					}
-					if (!ApiSigner.VerifyDataSignature(DecodeSecretValue(), array, text, result, ApiSigner.QueryOf(new Uri("https://hoangngocquanganh.com/qa98/api/v1/gpu_specs.php"))))
+					if (!ApiSigner.VerifyDataSignature(DecodeSecretValue(), array, text, result, ApiSigner.QueryOf(new Uri(GpuSpecsUrl))))
 					{
 						Diag.Log("GPU", "Warn", "Từ chối gpu_specs.json: chữ ký HMAC từ máy chủ không hợp lệ.");
 						return false;
@@ -1268,7 +1276,7 @@ public static class AppTelemetryService
 		}
 		HttpRequestMessage BuildSignedSpecsRequest()
 		{
-			Uri uri = new Uri("https://hoangngocquanganh.com/qa98/api/v1/gpu_specs.php");
+			Uri uri = new Uri(GpuSpecsUrl);
 			HttpRequestMessage httpRequestMessage = new HttpRequestMessage(HttpMethod.Get, uri);
 			if (localIntegrityOk && !string.IsNullOrEmpty(etag))
 			{
@@ -1428,6 +1436,10 @@ public static class AppTelemetryService
 
 	private static async Task<PollOutcome> FastPollOnceAsync(CancellationToken ct, bool wait = true)
 	{
+		if (string.IsNullOrEmpty(FastUrl))
+		{
+			return PollOutcome.Unchanged;
+		}
 		if (Interlocked.Exchange(ref _fastBusy, 1) != 0)
 		{
 			return PollOutcome.Unchanged;
@@ -1438,7 +1450,7 @@ public static class AppTelemetryService
 			_fastRetryAfterSec = 0;
 			string known = _lastHash;
 			bool flag = wait && !string.IsNullOrEmpty(known) && Cadence.AllowLongPoll(Environment.TickCount64);
-			string requestUri = "https://hoangngocquanganh.com/qa98/api/v1/config_fast.php?v=2" + (string.IsNullOrEmpty(known) ? "" : ("&h=" + Uri.EscapeDataString(known) + (flag ? ("&wait=" + 20) : "")));
+			string requestUri = FastUrl + "?v=2" + (string.IsNullOrEmpty(known) ? "" : ("&h=" + Uri.EscapeDataString(known) + (flag ? ("&wait=" + 20) : "")));
 			string cfgHash = "";
 			string pv = "";
 			string rv = "";
@@ -1735,6 +1747,10 @@ public static class AppTelemetryService
 
 	private static async Task<string> PostAsync(string payload, CancellationToken ct)
 	{
+		if (string.IsNullOrEmpty(SyncUrl))
+		{
+			return null;
+		}
 		_ = 1;
 		try
 		{
@@ -1744,7 +1760,7 @@ public static class AppTelemetryService
 				using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
 				linked.CancelAfter(3000);
 				using StringContent content = new StringContent(payload, Encoding.UTF8, "application/json");
-				using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Post, "https://hoangngocquanganh.com/qa98/api/v1/sync.php")
+				using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Post, SyncUrl)
 				{
 					Content = content
 				};
@@ -2648,7 +2664,11 @@ public static class AppTelemetryService
 
 	private static async Task<(int Code, JsonDocument Doc)> FbSendAsync(HttpMethod method, string query, object body, CancellationToken ct)
 	{
-		using HttpRequestMessage req = WithId(new HttpRequestMessage(method, "https://hoangngocquanganh.com/qa98/api/v1/feedback.php" + query));
+		if (string.IsNullOrEmpty(FeedbackUrl))
+		{
+			return (Code: 0, Doc: null);
+		}
+		using HttpRequestMessage req = WithId(new HttpRequestMessage(method, FeedbackUrl + query));
 		if (body != null)
 		{
 			req.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
@@ -3152,9 +3172,13 @@ public static class AppTelemetryService
 
 	private static async Task<bool> SyncHwDbAsync(CancellationToken ct)
 	{
+		if (string.IsNullOrEmpty(HwDbUrl))
+		{
+			return false;
+		}
 		int version;
 		string json;
-		using (HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Get, "https://hoangngocquanganh.com/qa98/api/v1/hwdb.php?action=manifest")))
+		using (HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Get, HwDbUrl + "?action=manifest")))
 		{
 			using HttpResponseMessage resp = await SpecsHttp.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(continueOnCapturedContext: false);
 			if (!resp.IsSuccessStatusCode)
@@ -3209,7 +3233,7 @@ public static class AppTelemetryService
 			try
 			{
 				byte[] array2;
-				using (HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Get, "https://hoangngocquanganh.com/qa98/api/v1/hwdb.php?action=file&name=" + Uri.EscapeDataString(w.Item1))))
+				using (HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Get, HwDbUrl + "?action=file&name=" + Uri.EscapeDataString(w.Item1))))
 				{
 					using (HttpResponseMessage resp = await SpecsHttp.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(continueOnCapturedContext: false))
 					{
@@ -3378,7 +3402,7 @@ public static class AppTelemetryService
 
 	private static async Task FlushMissingAsync(CancellationToken ct)
 	{
-		if (Environment.TickCount64 < Interlocked.Read(in _reportNotBefore))
+		if (string.IsNullOrEmpty(HwDbUrl) || Environment.TickCount64 < Interlocked.Read(in _reportNotBefore))
 		{
 			return;
 		}
@@ -3435,7 +3459,7 @@ public static class AppTelemetryService
 		int pollAfter = 0;
 		try
 		{
-			using HttpRequestMessage req = SignedPost("https://hoangngocquanganh.com/qa98/api/v1/hwdb.php", "action=report", Encoding.UTF8.GetBytes(s));
+			using HttpRequestMessage req = SignedPost(HwDbUrl, "action=report", Encoding.UTF8.GetBytes(s));
 			using HttpResponseMessage resp = await SpecsHttp.SendAsync(req, ct).ConfigureAwait(continueOnCapturedContext: false);
 			LearnClock(resp);
 			if (!resp.IsSuccessStatusCode)
@@ -3521,7 +3545,7 @@ public static class AppTelemetryService
 
 	private static async Task FlushHealAsync(CancellationToken ct)
 	{
-		if (AppSettings.TelemetryConsent != "1")
+		if (string.IsNullOrEmpty(HwDbUrl) || AppSettings.TelemetryConsent != "1")
 		{
 			HealMsg result;
 			while (HealQueue.TryDequeue(out result))
@@ -3568,7 +3592,7 @@ public static class AppTelemetryService
 		bool sent = false;
 		try
 		{
-			using HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Post, "https://hoangngocquanganh.com/qa98/api/v1/hwdb.php?action=heal")
+			using HttpRequestMessage req = WithId(new HttpRequestMessage(HttpMethod.Post, HwDbUrl + "?action=heal")
 			{
 				Content = new StringContent(content, Encoding.UTF8, "application/json")
 			});
@@ -4245,6 +4269,10 @@ public static class AppTelemetryService
 
 	private static async Task<bool> SyncRulesAsync(bool force, CancellationToken ct)
 	{
+		if (string.IsNullOrEmpty(SyncUrl))
+		{
+			return false;
+		}
 		string query = "action=rules" + (force ? "&force=1" : "");
 		using HttpRequestMessage req = SignedGet(query, force ? "" : SearchQueryService.Etag);
 		using HttpResponseMessage resp = await SpecsHttp.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(continueOnCapturedContext: false);
@@ -4449,6 +4477,10 @@ public static class AppTelemetryService
 
 	private static async Task<(bool, int)> PanelLookupAsync(PendingPanel p, bool force, CancellationToken ct)
 	{
+		if (string.IsNullOrEmpty(SyncUrl))
+		{
+			return (false, 0);
+		}
 		string fp = p.Fp;
 		string id = p.Id;
 		string hint = p.Hint;
@@ -4585,7 +4617,7 @@ public static class AppTelemetryService
 
 	private static async Task<bool> PanelCheckAsync(CancellationToken ct)
 	{
-		if (AppSettings.TelemetryConsent != "1")
+		if (string.IsNullOrEmpty(SyncUrl) || AppSettings.TelemetryConsent != "1")
 		{
 			return false;
 		}
@@ -4655,7 +4687,7 @@ public static class AppTelemetryService
 
 	private static HttpRequestMessage SignedGet(string query, string ifNoneMatch, bool withId = true)
 	{
-		Uri uri = new Uri("https://hoangngocquanganh.com/qa98/api/v1/sync.php?" + query);
+		Uri uri = new Uri(SyncUrl + "?" + query);
 		HttpRequestMessage httpRequestMessage = new HttpRequestMessage(HttpMethod.Get, uri);
 		long ts = ApiSigner.UnixNow();
 		string secret = DecodeSecretValue();
@@ -4674,7 +4706,7 @@ public static class AppTelemetryService
 
 	private static HttpRequestMessage SignedPost(string query, byte[] body)
 	{
-		return SignedPost("https://hoangngocquanganh.com/qa98/api/v1/sync.php", query, body);
+		return SignedPost(SyncUrl, query, body);
 	}
 
 	private static HttpRequestMessage SignedPost(string baseUrl, string query, byte[] body)
@@ -4704,7 +4736,7 @@ public static class AppTelemetryService
 
 	public static void SendSoftwareFeedback(IReadOnlyDictionary<string, object> payload)
 	{
-		if (payload == null)
+		if (payload == null || string.IsNullOrEmpty(SoftwareFeedbackUrl))
 		{
 			return;
 		}
@@ -4713,7 +4745,7 @@ public static class AppTelemetryService
 			try
 			{
 				using CancellationTokenSource cts = new CancellationTokenSource(10000);
-				using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Post, "https://hoangngocquanganh.com/qa98/api/v1/software/feedback.php")
+				using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Post, SoftwareFeedbackUrl)
 				{
 					Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
 				};

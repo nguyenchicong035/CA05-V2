@@ -5,11 +5,11 @@ namespace SysInfoWpf.Services;
 
 public static class SponsorCard
 {
-	public const string HouseUrl = "https://hoangngocquanganh.com/";
+	public const string HouseUrl = "";
 
 	public const string HouseTitle = "Nguyễn Chí Công";
 
-	public const string HouseInitials = "HQ";
+	public const string HouseInitials = "NC";
 
 	public static string DomainOf(string url)
 	{

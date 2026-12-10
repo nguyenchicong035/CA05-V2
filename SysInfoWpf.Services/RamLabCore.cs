@@ -813,7 +813,7 @@ public static class RamLabCore
 				}
 				sb.Append("</ul></div>");
 			}
-			sb.Append("<div class=\"foot\">Mã phiên ").Append(H(report.SessionUuid)).Append(" • CA05 - Mở Rộng (báo cáo offline) • © Nguyễn Chí Công • hoangngocquanganh.com</div></div></body></html>");
+			sb.Append("<div class=\"foot\">Mã phiên ").Append(H(report.SessionUuid)).Append(" • CA05 - Mở Rộng (báo cáo offline) • © Nguyễn Chí Công</div></div></body></html>");
 			File.WriteAllText(path, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 			void Kpi(string k, string v)
 			{

@@ -16,7 +16,7 @@ namespace SysInfoWpf.Services;
 
 internal static class LinkHealthService
 {
-	public const string Url = "https://hoangngocquanganh.com/qa98/api/v1/software/availability.php";
+	public const string Url = "";
 
 	private static readonly HttpClient Http = MakeHttp();
 
@@ -54,7 +54,7 @@ internal static class LinkHealthService
 
 	public static Task<string> RefreshAsync()
 	{
-		if (!On || "https://hoangngocquanganh.com/qa98/api/v1/software/availability.php".Length == 0)
+		if (!On || Url.Length == 0)
 		{
 			return Task.FromResult<string>(null);
 		}
@@ -89,7 +89,7 @@ internal static class LinkHealthService
 			{
 				return Keep(last);
 			}
-			using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, "https://hoangngocquanganh.com/qa98/api/v1/software/availability.php");
+			using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, Url);
 			if (last.Length > 0 && EntityTagHeaderValue.TryParse(m.Etag, out EntityTagHeaderValue parsedValue))
 			{
 				req.Headers.IfNoneMatch.Add(parsedValue);

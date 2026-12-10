@@ -4,11 +4,11 @@ namespace SysInfoWpf.Services.SoftwareCenter;
 
 public static class DownloadSourceText
 {
-	public const string MirrorHost = "dl.hoangngocquanganh.com";
+	public const string MirrorHost = "";
 
-	public const string MirrorHost2 = "dl2.hoangngocquanganh.com";
+	public const string MirrorHost2 = "";
 
-	public const string MirrorHost3 = "dl3.hoangngocquanganh.com";
+	public const string MirrorHost3 = "";
 
 	private static string L(bool en, string vi, string e)
 	{
@@ -34,12 +34,7 @@ public static class DownloadSourceText
 
 	public static bool IsMirror(string host)
 	{
-		host = host?.Trim();
-		if (!string.Equals(host, "dl.hoangngocquanganh.com", StringComparison.OrdinalIgnoreCase) && !string.Equals(host, "dl2.hoangngocquanganh.com", StringComparison.OrdinalIgnoreCase))
-		{
-			return string.Equals(host, "dl3.hoangngocquanganh.com", StringComparison.OrdinalIgnoreCase);
-		}
-		return true;
+		return false;
 	}
 
 	public static string Text(string host, bool en)

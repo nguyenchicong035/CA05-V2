@@ -13,7 +13,7 @@ public static class UpdateInstallLogic
 
 	private static readonly byte[] InnoMarker = Encoding.ASCII.GetBytes("Inno Setup Setup Data");
 
-	private const string TrustedDomain = "hoangngocquanganh.com";
+	private const string TrustedDomain = "";
 
 	public static bool IsInnoInstaller(byte[] head, int length)
 	{
@@ -102,16 +102,7 @@ public static class UpdateInstallLogic
 
 	public static bool IsTrustedBrowserLink(string url)
 	{
-		if (!Uri.TryCreate((url ?? "").Trim(), UriKind.Absolute, out Uri result) || result.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(result.UserInfo))
-		{
-			return false;
-		}
-		string text = result.IdnHost.TrimEnd('.').ToLowerInvariant();
-		if (!(text == "hoangngocquanganh.com"))
-		{
-			return text.EndsWith(".hoangngocquanganh.com", StringComparison.Ordinal);
-		}
-		return true;
+		return false;
 	}
 
 	public static bool NeedsVersionSync(string installLocation, string appDir, string displayVersion, string current)

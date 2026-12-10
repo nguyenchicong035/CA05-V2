@@ -9,7 +9,7 @@ namespace SysInfoWpf.Services.BrowserExt;
 
 public static class ExtWebSearchLogic
 {
-	public const string Endpoint = "https://hoangngocquanganh.com/qa98/api/v1/software/ext_search.php";
+	public const string Endpoint = "";
 
 	public const string IconPrefix = "https://lh3.googleusercontent.com/";
 

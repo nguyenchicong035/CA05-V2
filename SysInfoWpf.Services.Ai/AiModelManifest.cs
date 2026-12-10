@@ -37,7 +37,7 @@ public static class AiModelManifest
 
 	private const string HfBase = "https://huggingface.co/Xenova/bge-m3/resolve/4de13258303883538bd53b696b452bf8099f0858/";
 
-	private const string R2Base = "https://dl.hoangngocquanganh.com/ai-bge-m3/4de1325/";
+	private const string R2Base = "";
 
 	public static readonly FileSpec[] ModelFiles = new FileSpec[3]
 	{
@@ -45,7 +45,7 @@ public static class AiModelManifest
 		{
 			Name = "model_int8.onnx",
 			Url = "https://huggingface.co/Xenova/bge-m3/resolve/4de13258303883538bd53b696b452bf8099f0858/onnx/model_int8.onnx",
-			MirrorUrl = "https://dl.hoangngocquanganh.com/ai-bge-m3/4de1325/model_int8.onnx",
+			MirrorUrl = "",
 			Size = 568456694L,
 			Sha256 = "a206e10e995aa2a833924bcd725ba5dd6c3425cd34bac3cf2b5677cd2a1c51d6"
 		},
@@ -53,7 +53,7 @@ public static class AiModelManifest
 		{
 			Name = "sentencepiece.bpe.model",
 			Url = "https://huggingface.co/Xenova/bge-m3/resolve/4de13258303883538bd53b696b452bf8099f0858/sentencepiece.bpe.model",
-			MirrorUrl = "https://dl.hoangngocquanganh.com/ai-bge-m3/4de1325/sentencepiece.bpe.model",
+			MirrorUrl = "",
 			Size = 5069051L,
 			Sha256 = "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
 		},
@@ -61,7 +61,7 @@ public static class AiModelManifest
 		{
 			Name = "config.json",
 			Url = "https://huggingface.co/Xenova/bge-m3/resolve/4de13258303883538bd53b696b452bf8099f0858/config.json",
-			MirrorUrl = "https://dl.hoangngocquanganh.com/ai-bge-m3/4de1325/config.json",
+			MirrorUrl = "",
 			Size = 770L,
 			Sha256 = "734a79bf12d388c1467a4e3ab625f45de7f6906cffcfb93a1eca1787504bed95"
 		}

@@ -17,7 +17,7 @@ namespace SysInfoWpf.Services;
 
 internal static class SoftwareCenterService
 {
-	public const string CatalogUrl = "https://hoangngocquanganh.com/qa98/api/v1/software/catalog.php";
+	public const string CatalogUrl = "";
 
 	public static readonly TimeSpan RecheckEvery = TimeSpan.FromMinutes(2L);
 
@@ -121,7 +121,7 @@ internal static class SoftwareCenterService
 	public static async Task<CatalogLoadResult> LoadCatalogAsync(bool force = false)
 	{
 		SoftwareCatalogStore store = NewStore();
-		PairOutcome pairOutcome = await Picker.LoadAsync(Enumerable.Reverse(CatalogSourcePicker.Ordered("https://qa98-catalog-watch.pages.dev", "https://hoangngocquanganh.com/qa98/api/v1/software/catalog.php", "")).ToList(), ReadMeta().Meta, store.ReadCached().Length > 0, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(), () =>
+		PairOutcome pairOutcome = await Picker.LoadAsync(Enumerable.Reverse(CatalogSourcePicker.Ordered("https://qa98-catalog-watch.pages.dev", CatalogUrl, "")).ToList(), ReadMeta().Meta, store.ReadCached().Length > 0, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(), () =>
 		{
 			long item = ReadMeta().At;
 			long num = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

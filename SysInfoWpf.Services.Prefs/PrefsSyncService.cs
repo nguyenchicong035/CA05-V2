@@ -886,9 +886,14 @@ public sealed class PrefsSyncService : IDisposable
 			{
 				break;
 			}
+			string endpointUrl = PrefsSyncWire.UrlFor(action);
+			if (string.IsNullOrEmpty(endpointUrl))
+			{
+				throw new PrefsWireException("offline", "disabled");
+			}
 			using (StringContent content = new StringContent(text3, Encoding.UTF8, "application/json"))
 			{
-				using HttpResponseMessage resp = await _http.PostAsync(PrefsSyncWire.UrlFor(action), content, ct).ConfigureAwait(continueOnCapturedContext: false);
+				using HttpResponseMessage resp = await _http.PostAsync(endpointUrl, content, ct).ConfigureAwait(continueOnCapturedContext: false);
 				string text4 = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(continueOnCapturedContext: false);
 				if (resp.IsSuccessStatusCode)
 				{

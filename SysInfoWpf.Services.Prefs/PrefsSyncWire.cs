@@ -10,7 +10,7 @@ namespace SysInfoWpf.Services.Prefs;
 
 public static class PrefsSyncWire
 {
-	public const string Endpoint = "https://hoangngocquanganh.com/qa98/api/v1/prefs.php";
+	public const string Endpoint = "";
 
 	public const int MaxBodyBytes = 65536;
 
@@ -20,7 +20,7 @@ public static class PrefsSyncWire
 
 	public static string UrlFor(string action)
 	{
-		return "https://hoangngocquanganh.com/qa98/api/v1/prefs.php?action=" + action;
+		return "";
 	}
 
 	public static string Sha256Hex(string s)

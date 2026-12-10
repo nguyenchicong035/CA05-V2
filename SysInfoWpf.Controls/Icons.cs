@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace SysInfoWpf.Controls;
 
@@ -425,16 +427,6 @@ public static class Icons
 		{
 			F("M10,3 C10.7,7.8 12.6,9.7 17.4,10.4 C12.6,11.1 10.7,13 10,17.8 C9.3,13 7.4,11.1 2.6,10.4 C7.4,9.7 9.3,7.8 10,3 Z", "#28A855F7", "#9333EA"),
 			F("M17.5,14 C17.8,16 18.5,16.7 20.5,17 C18.5,17.3 17.8,18 17.5,20 C17.2,18 16.5,17.3 14.5,17 C16.5,16.7 17.2,16 17.5,14 Z", "#2838BDF8", "#0284C7", 1.3)
-		},
-		["logo"] = new Layer[7]
-		{
-			F("M4,2 H20 A2,2 0 0 1 22,4 V20 A2,2 0 0 1 20,22 H4 A2,2 0 0 1 2,20 V4 A2,2 0 0 1 4,2 Z", "#071430", "#0284C7"),
-			F("M4,2 H20 A2,2 0 0 1 22,4 V8.8 H2 V4 A2,2 0 0 1 4,2 Z", "#0284C7", "#0284C7", 1.2),
-			S("M2.5,8.8 H21.5", "#7DD3FC", 1.1),
-			S("M6.2,4.3 A1.5,1.5 0 1 1 6.19,4.3 M7.0,6.5 L8.1,7.5 M10.6,7.3 L11.8,4.2 L13.0,7.3 M11.0,6.4 H12.6", "#FFFFFF", 1.3),
-			F("M17.8,2.2 L21.4,3.4 L21.1,6.8 C21.1,8.8 19.5,10.2 17.8,11.0 C16.1,10.2 14.5,8.8 14.5,6.8 L14.2,3.4 Z", "#059669", "#A7F3D0", 1.0),
-			S("M16.1,6.5 L17.3,7.7 L19.7,5.1", "#FFFFFF"),
-			S("M6.2,15.5 A2.2,2.0 0 1 1 10.5,14.5 V17.7 C10.5,19.3 9.1,20.1 7.2,20.1 M14.2,14.0 A2.0,1.6 0 1 1 18.3,14.0 A2.0,1.6 0 1 1 14.2,14.0 M13.9,17.8 A2.2,1.9 0 1 1 18.6,17.8 A2.2,1.9 0 1 1 13.9,17.8", "#FFFFFF", 2.0)
 		}
 	};
 
@@ -515,6 +507,23 @@ public static class Icons
 		if (key.StartsWith("g:", StringComparison.Ordinal))
 		{
 			return GlyphIcon(key);
+		}
+		if (key == "logo")
+		{
+			if (Cache.TryGetValue(key, out var cachedLogo))
+			{
+				return cachedLogo;
+			}
+			try
+			{
+				BitmapDecoder bitmapDecoder = BitmapDecoder.Create(new Uri("pack://application:,,,/app.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+				BitmapFrame bitmapFrame = bitmapDecoder.Frames.OrderByDescending((BitmapFrame f) => f.PixelWidth).First();
+				bitmapFrame.Freeze();
+				return Cache[key] = bitmapFrame;
+			}
+			catch (Exception)
+			{
+			}
 		}
 		if (!Defs.ContainsKey(key))
 		{

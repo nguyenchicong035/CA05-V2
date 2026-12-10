@@ -86,7 +86,7 @@ public static class LunarWeatherLogic
 		107.0, 8.4, 104.8, 8.2, 103.3, 9.1, 103.7, 10.35, 104.05, 10.5
 	};
 
-	public const string IqAirUrl = "https://air.hoangngocquanganh.com/air.json";
+	public const string IqAirUrl = "";
 
 	public const double LocalKm = 15.0;
 

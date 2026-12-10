@@ -187,30 +187,7 @@
       <DockPanel Margin="14,14,14,10" LastChildFill="True">
         <Grid DockPanel.Dock="Top" Margin="6,0,0,10">
           <StackPanel Orientation="Horizontal">
-            <Border Width="38" Height="38" CornerRadius="8.5" Margin="0,0,10,0" VerticalAlignment="Center" SnapsToDevicePixels="True" BorderThickness="1.5" BorderBrush="#38BDF8" ClipToBounds="True">
-              <Border.Background>
-                <SolidColorBrush Color="#0B2559" />
-              </Border.Background>
-              <Grid>
-                <Grid.RowDefinitions>
-                  <RowDefinition Height="13" />
-                  <RowDefinition Height="1" />
-                  <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Border Grid.Row="0" CornerRadius="7,7,0,0">
-                  <Border.Background>
-                    <SolidColorBrush Color="#005FB8" />
-                  </Border.Background>
-                  <TextBlock Text="QA" FontSize="8.8" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,-0.5,0,0" />
-                </Border>
-                <Border Grid.Row="1" Background="#7DD3FC" />
-                <TextBlock Grid.Row="2" Text="98" FontSize="17" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
-                <Canvas Grid.RowSpan="3" Width="35" Height="35" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                  <Path Data="M28.2,1.2 L33.8,3 L33.3,8.2 C33.3,11.2 30.8,13.4 28.2,14.6 C25.6,13.4 23.1,11.2 23.1,8.2 L22.6,3" Fill="#10B981" Stroke="#A7F3D0" StrokeThickness="0.9" StrokeLineJoin="Round" />
-                  <Path Data="M25.4,7.8 L27.4,9.8 L31.2,5.6" Stroke="#FFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                </Canvas>
-              </Grid>
-            </Border>
+            <Image Width="38" Height="38" Margin="0,0,10,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Source=logo, Converter={StaticResource Icon}}" />
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="CA05 Tools" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
               <TextBlock Text="Kiểm tra &amp; quản trị hệ thống" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />

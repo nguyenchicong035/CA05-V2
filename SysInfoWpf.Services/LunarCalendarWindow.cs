@@ -836,39 +836,6 @@ internal sealed class LunarCalendarWindow : Window
 			VerticalAlignment = VerticalAlignment.Center
 		});
 		sp.Children.Add(stackPanel);
-		TextBlock web = new TextBlock
-		{
-			Text = "hoangngocquanganh.com ↗",
-			FontSize = 14.0,
-			Foreground = palette.Lunar,
-			Cursor = Cursors.Hand,
-			Margin = new Thickness(27.0, 1.0, 0.0, 0.0),
-			HorizontalAlignment = HorizontalAlignment.Left
-		};
-		web.MouseEnter += (object s, MouseEventArgs e) =>
-		{
-			web.TextDecorations = TextDecorations.Underline;
-		};
-		web.MouseLeave += (object s, MouseEventArgs e) =>
-		{
-			web.TextDecorations = null;
-		};
-		web.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
-		{
-			try
-			{
-				Process.Start(new ProcessStartInfo("https://hoangngocquanganh.com/")
-				{
-					UseShellExecute = true
-				});
-			}
-			catch (Exception ex2)
-			{
-				Diag.Silent("LunarCalendarWindow.CardLink", ex2);
-			}
-			e.Handled = true;
-		};
-		sp.Children.Add(web);
 		return new Border
 		{
 			Child = sp,
@@ -1620,7 +1587,6 @@ internal sealed class LunarCalendarWindow : Window
 	private UIElement AuthorCard()
 	{
 		Brush idle = Tint(_p.Accent, 0.07);
-		Brush hover = Tint(_p.Accent, 0.15);
 		Grid grid = new Grid();
 		grid.ColumnDefinitions.Add(new ColumnDefinition
 		{
@@ -1629,10 +1595,6 @@ internal sealed class LunarCalendarWindow : Window
 		grid.ColumnDefinitions.Add(new ColumnDefinition
 		{
 			Width = new GridLength(1.0, GridUnitType.Star)
-		});
-		grid.ColumnDefinitions.Add(new ColumnDefinition
-		{
-			Width = GridLength.Auto
 		});
 		FrameworkElement frameworkElement = Flag(24.0);
 		frameworkElement.Margin = new Thickness(0.0, 0.0, 10.0, 0.0);
@@ -1649,27 +1611,9 @@ internal sealed class LunarCalendarWindow : Window
 			FontWeight = FontWeights.Bold,
 			Foreground = _p.Text
 		});
-		TextBlock site = new TextBlock
-		{
-			Text = "hoangngocquanganh.com",
-			FontSize = 12.0,
-			FontWeight = FontWeights.SemiBold,
-			Foreground = _p.Accent
-		};
-		stackPanel.Children.Add(site);
 		Grid.SetColumn(stackPanel, 1);
 		grid.Children.Add(stackPanel);
-		TextBlock element = new TextBlock
-		{
-			Text = "↗",
-			FontSize = 16.0,
-			FontWeight = FontWeights.SemiBold,
-			Foreground = _p.Accent,
-			VerticalAlignment = VerticalAlignment.Center
-		};
-		Grid.SetColumn(element, 2);
-		grid.Children.Add(element);
-		Border card = new Border
+		return new Border
 		{
 			Background = idle,
 			BorderBrush = Tint(_p.Accent, 0.3),
@@ -1677,37 +1621,8 @@ internal sealed class LunarCalendarWindow : Window
 			CornerRadius = new CornerRadius(8.0),
 			Padding = new Thickness(10.0, 6.0, 10.0, 7.0),
 			Margin = new Thickness(0.0, 8.0, 0.0, 0.0),
-			Cursor = Cursors.Hand,
-			Child = grid,
-			ToolTip = L("Mở trang web tác giả", "Open the author's website")
+			Child = grid
 		};
-		card.MouseEnter += (object s, MouseEventArgs e) =>
-		{
-			card.Background = hover;
-			site.TextDecorations = TextDecorations.Underline;
-		};
-		card.MouseLeave += (object s, MouseEventArgs e) =>
-		{
-			card.Background = idle;
-			site.TextDecorations = null;
-		};
-		card.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
-		{
-			try
-			{
-				Process.Start(new ProcessStartInfo("https://hoangngocquanganh.com/")
-				{
-					UseShellExecute = true
-				});
-			}
-			catch (Exception ex)
-			{
-				Diag.Silent("LunarCalendarWindow.Author", ex);
-			}
-			Close();
-			e.Handled = true;
-		};
-		return card;
 	}
 
 	private UIElement LegendItem(UIElement mark, string text)

@@ -717,10 +717,6 @@ public static class SoftwareCatalogParser
 
 	public static bool IsCatalogIconUrl(string url)
 	{
-		if (url != null)
-		{
-			return Regex.IsMatch(url, "\\Ahttps://hoangngocquanganh\\.com/qa98/assets/software-icons/[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\\.(png|svg)\\z", RegexOptions.CultureInvariant);
-		}
 		return false;
 	}
 

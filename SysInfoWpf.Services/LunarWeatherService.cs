@@ -182,17 +182,20 @@ public static class LunarWeatherService
 						}
 						try
 						{
-							LunarWeatherLogic.IqAirPick iqAirPick = LunarWeatherLogic.PickIqAir(await Http.GetStringAsync("https://air.hoangngocquanganh.com/air.json"), p.Id, qLat, qLon, DateTime.UtcNow);
-							if (iqAirPick != null)
+							if (!string.IsNullOrEmpty(LunarWeatherLogic.IqAirUrl))
 							{
-								w.Aqi = iqAirPick.Aqi;
-								w.AqiSource = "IQAir";
-								w.AqiStation = iqAirPick.Name ?? "";
-								w.AqiCity = iqAirPick.City;
-								w.AqiNear = iqAirPick.Near;
-								w.AqiMain = iqAirPick.Main;
-								w.AqiLocal = iqAirPick.Local;
-								LunarWeatherLogic.ApplyIqWeather(w, iqAirPick.Wx);
+								LunarWeatherLogic.IqAirPick iqAirPick = LunarWeatherLogic.PickIqAir(await Http.GetStringAsync(LunarWeatherLogic.IqAirUrl), p.Id, qLat, qLon, DateTime.UtcNow);
+								if (iqAirPick != null)
+								{
+									w.Aqi = iqAirPick.Aqi;
+									w.AqiSource = "IQAir";
+									w.AqiStation = iqAirPick.Name ?? "";
+									w.AqiCity = iqAirPick.City;
+									w.AqiNear = iqAirPick.Near;
+									w.AqiMain = iqAirPick.Main;
+									w.AqiLocal = iqAirPick.Local;
+									LunarWeatherLogic.ApplyIqWeather(w, iqAirPick.Wx);
+								}
 							}
 						}
 						catch (Exception ex2) when ((ex2 is HttpRequestException || ex2 is TaskCanceledException) ? true : false)

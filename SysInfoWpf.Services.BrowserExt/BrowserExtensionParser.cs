@@ -27,13 +27,13 @@ public static class BrowserExtensionParser
 
 	private static readonly string[] EdgeStoreHosts = new string[1] { "microsoftedge.microsoft.com" };
 
-	private static readonly string[] ZipHosts = new string[1] { "dl.hoangngocquanganh.com" };
+	private static readonly string[] ZipHosts = Array.Empty<string>();
 
 	public const long MaxZipBytes = 104857600L;
 
 	private static readonly string[] StoreSearchHosts = new string[1] { "chromewebstore.google.com" };
 
-	private static readonly string[] SearchServerHosts = new string[1] { "hoangngocquanganh.com" };
+	private static readonly string[] SearchServerHosts = Array.Empty<string>();
 
 	public static bool IsExtensionId(string id)
 	{

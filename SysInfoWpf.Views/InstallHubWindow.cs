@@ -1180,8 +1180,6 @@ internal sealed class InstallHubWindow : Window
 
 	private bool _launchRepaintQueued;
 
-	private const string LogoXaml = "\r\n<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'\r\n        Width='38' Height='38' CornerRadius='8.5' Margin='0,0,10,0' VerticalAlignment='Center' SnapsToDevicePixels='True'\r\n        BorderThickness='1.5' BorderBrush='#38BDF8' ClipToBounds='True' Background='#0B2559'>\r\n  <Grid>\r\n    <Grid.RowDefinitions><RowDefinition Height='13'/><RowDefinition Height='1'/><RowDefinition Height='*'/></Grid.RowDefinitions>\r\n    <Border Grid.Row='0' CornerRadius='7,7,0,0' Background='#005FB8'>\r\n      <TextBlock Text='QA' FontSize='8.8' FontWeight='Black' Foreground='#FFFFFF' HorizontalAlignment='Left' VerticalAlignment='Center' Margin='4,-0.5,0,0'/>\r\n    </Border>\r\n    <Border Grid.Row='1' Background='#7DD3FC'/>\r\n    <TextBlock Grid.Row='2' Text='98' FontSize='17' FontWeight='Black' Foreground='#FFFFFF' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='0,-1,0,0'/>\r\n    <Canvas Grid.RowSpan='3' Width='35' Height='35' HorizontalAlignment='Center' VerticalAlignment='Center' IsHitTestVisible='False'>\r\n      <Path Data='M28.2,1.2 L33.8,3.0 L33.3,8.2 C33.3,11.2 30.8,13.4 28.2,14.6 C25.6,13.4 23.1,11.2 23.1,8.2 L22.6,3.0 Z' Fill='#10B981' Stroke='#A7F3D0' StrokeThickness='0.9' StrokeLineJoin='Round'/>\r\n      <Path Data='M25.4,7.8 L27.4,9.8 L31.2,5.6' Stroke='#FFFFFF' StrokeThickness='1.6' StrokeStartLineCap='Round' StrokeEndLineCap='Round' StrokeLineJoin='Round'/>\r\n    </Canvas>\r\n  </Grid>\r\n</Border>";
-
 	private string _newPcEndId;
 
 	private NewPcSetupPanel _newPc;
@@ -13742,7 +13740,16 @@ internal sealed class InstallHubWindow : Window
 
 	private static FrameworkElement Logo()
 	{
-		return (FrameworkElement)XamlReader.Parse("\r\n<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'\r\n        Width='38' Height='38' CornerRadius='8.5' Margin='0,0,10,0' VerticalAlignment='Center' SnapsToDevicePixels='True'\r\n        BorderThickness='1.5' BorderBrush='#38BDF8' ClipToBounds='True' Background='#0B2559'>\r\n  <Grid>\r\n    <Grid.RowDefinitions><RowDefinition Height='13'/><RowDefinition Height='1'/><RowDefinition Height='*'/></Grid.RowDefinitions>\r\n    <Border Grid.Row='0' CornerRadius='7,7,0,0' Background='#005FB8'>\r\n      <TextBlock Text='QA' FontSize='8.8' FontWeight='Black' Foreground='#FFFFFF' HorizontalAlignment='Left' VerticalAlignment='Center' Margin='4,-0.5,0,0'/>\r\n    </Border>\r\n    <Border Grid.Row='1' Background='#7DD3FC'/>\r\n    <TextBlock Grid.Row='2' Text='98' FontSize='17' FontWeight='Black' Foreground='#FFFFFF' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='0,-1,0,0'/>\r\n    <Canvas Grid.RowSpan='3' Width='35' Height='35' HorizontalAlignment='Center' VerticalAlignment='Center' IsHitTestVisible='False'>\r\n      <Path Data='M28.2,1.2 L33.8,3.0 L33.3,8.2 C33.3,11.2 30.8,13.4 28.2,14.6 C25.6,13.4 23.1,11.2 23.1,8.2 L22.6,3.0 Z' Fill='#10B981' Stroke='#A7F3D0' StrokeThickness='0.9' StrokeLineJoin='Round'/>\r\n      <Path Data='M25.4,7.8 L27.4,9.8 L31.2,5.6' Stroke='#FFFFFF' StrokeThickness='1.6' StrokeStartLineCap='Round' StrokeEndLineCap='Round' StrokeLineJoin='Round'/>\r\n    </Canvas>\r\n  </Grid>\r\n</Border>");
+		System.Windows.Controls.Image image = new System.Windows.Controls.Image
+		{
+			Width = 38.0,
+			Height = 38.0,
+			Margin = new Thickness(0.0, 0.0, 10.0, 0.0),
+			VerticalAlignment = VerticalAlignment.Center,
+			Source = Icons.Get("logo")
+		};
+		RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+		return image;
 	}
 
 	internal static Border SkeletonCard(double width, double height)
