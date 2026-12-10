@@ -1006,6 +1006,30 @@ public partial class App : Application
 		{
 			Diag.Silent("App.VersionLock", ex3);
 		}
+		bool isResumeLaunch = e.Args != null && (e.Args.Contains("--post-update", StringComparer.OrdinalIgnoreCase) || e.Args.Contains("--lang-restart", StringComparer.OrdinalIgnoreCase) || e.Args.Contains("--boot-resume", StringComparer.OrdinalIgnoreCase) || e.Args.Contains("--pagefile-resume", StringComparer.OrdinalIgnoreCase) || e.Args.Any((string a) => a.StartsWith("--ram-deep-resume=", StringComparison.OrdinalIgnoreCase)));
+		try
+		{
+			ShutdownMode savedShutdown = ShutdownMode;
+			ShutdownMode = ShutdownMode.OnExplicitShutdown;
+			var (licOk, _, devId, devDesc, licReason) = SharedLicenseService.Check();
+			if (!licOk && !LicenseActivationWindow.ShowActivation(devId, licReason, devDesc))
+			{
+				Shutdown();
+				return;
+			}
+			if (!isResumeLaunch && AppLockService.IsLoginRequiredOnStartup() && !AppLoginWindow.ShowLogin())
+			{
+				Shutdown();
+				return;
+			}
+			ShutdownMode = savedShutdown;
+		}
+		catch (Exception exAuth)
+		{
+			Diag.Log("App", "Error", "Lỗi kiểm tra bản quyền / đăng nhập: " + Diag.Reason(exAuth), exAuth);
+			Shutdown(1);
+			return;
+		}
 		Stopwatch swWin = Stopwatch.StartNew();
 		MainWindow win = new MainWindow();
 		long tCtor = swWin.ElapsedMilliseconds;

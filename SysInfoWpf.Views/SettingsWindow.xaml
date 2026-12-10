@@ -518,7 +518,7 @@
         </TabItem>
         <TabItem Name="TabAbout" Header="Giới thiệu &amp; Bản quyền">
           <ScrollViewer Style="{StaticResource PageScroll}">
-            <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+            <StackPanel Name="AboutHost" MaxWidth="820" HorizontalAlignment="Stretch">
               <Border Style="{StaticResource HeroHeaderCard}">
                 <DockPanel>
                   <Border DockPanel.Dock="Left" Style="{StaticResource HeroIconBadge}">

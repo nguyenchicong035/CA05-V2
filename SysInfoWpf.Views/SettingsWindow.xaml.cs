@@ -901,6 +901,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 			Diag.Silent("SettingsWindow.AiSearch", ex2);
 		}
 		BuildProfilePage();
+		BuildAboutAuthCard();
 		SelectSection(initialSection);
 		LanguageManager.LanguageChanged += ApplyTexts;
 		AppSettings.Changed += OnAppSettingsChanged;
@@ -938,6 +939,139 @@ public partial class SettingsWindow : Window, IComponentConnector
 		{
 			_ = CheckGitHubFromSettingsAsync(manual: false);
 		}
+	}
+
+	private void BuildAboutAuthCard()
+	{
+		if (AboutHost == null)
+		{
+			return;
+		}
+		var (devId, devDesc) = SharedLicenseService.GetDeviceId();
+		StackPanel body = new StackPanel();
+		body.Children.Add(new TextBlock
+		{
+			Text = L("Bản quyền & Bảo mật đăng nhập", "License & Login Security"),
+			Style = (Style)FindResource("SecTitle")
+		});
+
+		TextBlock txtLic = new TextBlock
+		{
+			Style = (Style)FindResource("BodyText"),
+			Margin = new Thickness(0.0, 2.0, 0.0, 8.0)
+		};
+		void RefreshLicText()
+		{
+			SharedLicenseInfo info = SharedLicenseService.CurrentInfo;
+			string licDesc = (info != null) ? SharedLicenseService.Describe(info) : L("Chưa kích hoạt", "Not activated");
+			txtLic.Text = L("Mã thiết bị: ", "Device ID: ") + devId + "  (" + devDesc + ")\n" + L("Bản quyền: ", "License: ") + licDesc;
+		}
+		RefreshLicText();
+		body.Children.Add(txtLic);
+
+		StackPanel licBtns = new StackPanel
+		{
+			Orientation = Orientation.Horizontal,
+			Margin = new Thickness(0.0, 0.0, 0.0, 12.0)
+		};
+		Button btnCopyDev = new Button
+		{
+			Content = L("Sao chép mã thiết bị", "Copy device ID"),
+			Padding = new Thickness(12.0, 6.0, 12.0, 6.0),
+			Margin = new Thickness(0.0, 0.0, 8.0, 0.0)
+		};
+		btnCopyDev.Click += (object s, RoutedEventArgs e) =>
+		{
+			try
+			{
+				Clipboard.SetText(devId);
+				btnCopyDev.Content = L("✓ Đã sao chép", "✓ Copied");
+			}
+			catch (Exception)
+			{
+			}
+		};
+		licBtns.Children.Add(btnCopyDev);
+
+		Button btnKey = new Button
+		{
+			Content = L("Đổi / Nhập key mới…", "Change / Enter key…"),
+			Padding = new Thickness(12.0, 6.0, 12.0, 6.0)
+		};
+		btnKey.Click += (object s, RoutedEventArgs e) =>
+		{
+			if (LicenseActivationWindow.ShowActivation(devId, "", devDesc, this))
+			{
+				RefreshLicText();
+			}
+		};
+		licBtns.Children.Add(btnKey);
+		body.Children.Add(licBtns);
+
+		DockPanel lockRow = new DockPanel
+		{
+			Margin = new Thickness(0.0, 4.0, 0.0, 0.0)
+		};
+		CheckBox chkLock = new CheckBox
+		{
+			Style = (Style)FindResource("Switch"),
+			IsChecked = AppLockService.IsLoginRequiredOnStartup(),
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		chkLock.Click += (object s, RoutedEventArgs e) =>
+		{
+			bool want = chkLock.IsChecked == true;
+			if (want && !AppLockService.IsConfigured())
+			{
+				if (!AppLoginWindow.ShowLogin(this, forceSetupMode: true))
+				{
+					chkLock.IsChecked = false;
+					return;
+				}
+			}
+			AppLockService.SetLoginEnabled(want);
+		};
+		DockPanel.SetDock(chkLock, Dock.Right);
+		lockRow.Children.Add(chkLock);
+
+		Button btnChangePw = new Button
+		{
+			Content = L("Đổi mật khẩu…", "Change password…"),
+			Padding = new Thickness(12.0, 5.0, 12.0, 5.0),
+			Margin = new Thickness(0.0, 0.0, 10.0, 0.0),
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		btnChangePw.Click += (object s, RoutedEventArgs e) =>
+		{
+			if (AppLoginWindow.ShowLogin(this, forceSetupMode: true))
+			{
+				chkLock.IsChecked = true;
+			}
+		};
+		DockPanel.SetDock(btnChangePw, Dock.Right);
+		lockRow.Children.Add(btnChangePw);
+
+		StackPanel lockDesc = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+		lockDesc.Children.Add(new TextBlock
+		{
+			Text = L("Yêu cầu mật khẩu khi mở phần mềm", "Require password at startup"),
+			Style = (Style)FindResource("RowTitle")
+		});
+		lockDesc.Children.Add(new TextBlock
+		{
+			Text = L("Khóa truy cập theo thiết bị; khóa tạm thời nếu nhập sai quá 5 lần.", "Device-bound password lock; temporary lockout after 5 wrong attempts."),
+			Style = (Style)FindResource("RowDesc")
+		});
+		lockRow.Children.Add(lockDesc);
+		body.Children.Add(lockRow);
+
+		Border card = new Border
+		{
+			Style = (Style)FindResource("Card"),
+			Child = body
+		};
+		int insertIdx = Math.Min(2, AboutHost.Children.Count);
+		AboutHost.Children.Insert(insertIdx, card);
 	}
 
 	public void SelectSection(string section)
