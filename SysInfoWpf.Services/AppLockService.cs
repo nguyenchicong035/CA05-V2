@@ -42,9 +42,10 @@ public static class AppLockService
 	{
 		get
 		{
-			if (AppPaths.IsPortable)
+			string portableDir = AppPaths.PortableData;
+			if (!string.IsNullOrEmpty(portableDir))
 			{
-				return Path.Combine(AppContext.BaseDirectory, "config", "applock.json");
+				return Path.Combine(portableDir, "applock.json");
 			}
 			return Path.Combine(AppPaths.Common, "applock.json");
 		}

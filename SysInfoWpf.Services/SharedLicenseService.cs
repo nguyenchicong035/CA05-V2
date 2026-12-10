@@ -380,7 +380,10 @@ public static class SharedLicenseService
 
 	public static string LoadSavedKey()
 	{
-		string[] candidates = new string[2] { PortableConfigKeyPath, PrimaryKeyPath };
+		string portableDir = AppPaths.PortableData;
+		string[] candidates = string.IsNullOrEmpty(portableDir)
+			? new string[2] { PortableConfigKeyPath, PrimaryKeyPath }
+			: new string[3] { Path.Combine(portableDir, "license.key"), PortableConfigKeyPath, PrimaryKeyPath };
 		foreach (string path in candidates)
 		{
 			try
@@ -412,8 +415,14 @@ public static class SharedLicenseService
 		File.WriteAllText(PrimaryKeyPath, normalized, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 		try
 		{
+			string portableDir = AppPaths.PortableData;
+			if (!string.IsNullOrEmpty(portableDir))
+			{
+				Directory.CreateDirectory(portableDir);
+				File.WriteAllText(Path.Combine(portableDir, "license.key"), normalized, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+			}
 			string cfgDir = Path.GetDirectoryName(PortableConfigKeyPath);
-			if (AppPaths.IsPortable || (!string.IsNullOrEmpty(cfgDir) && Directory.Exists(cfgDir)))
+			if (!string.IsNullOrEmpty(cfgDir) && (!string.IsNullOrEmpty(portableDir) || Directory.Exists(cfgDir)))
 			{
 				Directory.CreateDirectory(cfgDir);
 				File.WriteAllText(PortableConfigKeyPath, normalized, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
